@@ -20,12 +20,31 @@ constexpr uint32_t kCounterHz = 1000000;
 constexpr uint16_t kIdleUs = 20000;
 #ifdef IR_TEST_RMT5
 constexpr size_t kRmtMemorySymbols = 128;
-constexpr size_t kRxSymbols = 64;
+constexpr size_t kRxSymbols = 128;
+constexpr size_t kRawHistorySize = 16;
+constexpr size_t kRawSymbolsPerLine = 6;
 constexpr uint32_t kMinPulseNs = 1000;
 using RxItem = rmt_symbol_word_t;
 rmt_channel_handle_t rxChannel = nullptr;
 RxItem rxItems[kRxSymbols];
 std::atomic<size_t> rxDone{0};
+
+struct RawCapture {
+  uint32_t sequence;
+  uint32_t atMs;
+  size_t count;
+  RxItem items[kRxSymbols];
+};
+
+RawCapture rawHistory[kRawHistorySize];
+uint32_t nextRawSequence = 0;
+size_t rawHistoryUsed = 0;
+struct RawDump {
+  uint32_t sequence = 0;
+  size_t remaining = 0;
+  size_t offset = 0;
+  bool active = false;
+} rawDump;
 #else
 constexpr rmt_channel_t kRxChannel = RMT_CHANNEL_4;
 constexpr uint8_t kClockDivider = 80;  // APB 80 MHz → 每 tick 1 µs
@@ -286,6 +305,66 @@ esp_err_t startEdgeProbe() {
 }
 
 #ifdef IR_TEST_RMT5
+void rememberRaw(size_t count) {
+  if (!count) return;
+  auto& capture = rawHistory[nextRawSequence % kRawHistorySize];
+  capture.sequence = nextRawSequence++;
+  capture.atMs = millis();
+  capture.count = count;
+  memcpy(capture.items, rxItems, count * sizeof(*rxItems));
+  if (rawHistoryUsed < kRawHistorySize) ++rawHistoryUsed;
+}
+
+void startRawDump() {
+  if (rawDump.active) return;
+  rawDump.sequence = nextRawSequence - rawHistoryUsed;
+  rawDump.remaining = rawHistoryUsed;
+  rawDump.offset = 0;
+  rawDump.active = true;
+}
+
+void pollRawDump() {
+  if (!rawDump.active || !Serial) return;
+  char line[192];
+  size_t advance = 0;
+  const auto& capture = rawHistory[rawDump.sequence % kRawHistorySize];
+  const bool overwritten = capture.sequence != rawDump.sequence;
+  int length;
+  if (!rawDump.remaining) {
+    length = snprintf(line, sizeof(line), "[ir1] RAW DONE\n");
+  } else if (overwritten) {
+    length = snprintf(line, sizeof(line), "[ir1] RAW LOST seq=%lu\n",
+                      static_cast<unsigned long>(rawDump.sequence));
+  } else {
+    length = snprintf(line, sizeof(line),
+                      "[ir1] RAW seq=%lu ms=%lu symbols=%u at_capacity=%u offset=%u",
+                      static_cast<unsigned long>(capture.sequence), static_cast<unsigned long>(capture.atMs),
+                      static_cast<unsigned>(capture.count), static_cast<unsigned>(capture.count == kRxSymbols),
+                      static_cast<unsigned>(rawDump.offset));
+    while (advance < kRawSymbolsPerLine && rawDump.offset + advance < capture.count) {
+      const auto& item = capture.items[rawDump.offset + advance++];
+      length += snprintf(line + length, sizeof(line) - length, " %c%u/%c%u",
+                         item.level0 ? '+' : '-', static_cast<unsigned>(item.duration0),
+                         item.level1 ? '+' : '-', static_cast<unsigned>(item.duration1));
+    }
+    line[length++] = '\n';
+  }
+  if (Serial.availableForWrite() < length) return;
+  if (Serial.write(reinterpret_cast<const uint8_t*>(line), length) != static_cast<size_t>(length)) {
+    rawDump.active = false;
+    return;
+  }
+  if (!rawDump.remaining) {
+    rawDump.active = false;
+  } else if (overwritten || rawDump.offset + advance == capture.count) {
+    --rawDump.remaining;
+    ++rawDump.sequence;
+    rawDump.offset = 0;
+  } else {
+    rawDump.offset += advance;
+  }
+}
+
 bool IRAM_ATTR receiveDone(rmt_channel_handle_t, const rmt_rx_done_event_data_t* event, void*) {
   rxDone.store(event->num_symbols + 1, std::memory_order_release);
   return false;
@@ -391,6 +470,9 @@ void printStatus() {
   else {
 #ifdef IR_TEST_RMT5
     Serial.printf("[ir1] READY RX=G%d RMT=IDF5 EXT_5V=ON\n", kRxPin);
+    Serial.printf("[ir1] RAW cfg capacity=%u history=%u saved=%u\n",
+                  static_cast<unsigned>(kRxSymbols), static_cast<unsigned>(kRawHistorySize),
+                  static_cast<unsigned>(rawHistoryUsed));
 #else
     Serial.printf("[ir1] READY RX=G%d RMT=%d EXT_5V=ON\n", kRxPin, kRxChannel);
 #endif
@@ -416,7 +498,7 @@ void pollReceiver() {
 #ifdef IR_TEST_RMT5
   const size_t result = rxDone.exchange(0, std::memory_order_acquire);
   if (!result) return;
-  const size_t count = result - 1;
+  const size_t count = result - 1 > kRxSymbols ? kRxSymbols : result - 1;
   const RxItem* items = rxItems;
 #else
   size_t bytes = 0;
@@ -440,6 +522,7 @@ void pollReceiver() {
   }
   const RxItem lead = count ? items[0] : RxItem{};
 #ifdef IR_TEST_RMT5
+  rememberRaw(count);
   const esp_err_t err = armReceiver();
   if (err != ESP_OK) {
     stopReceiver();
@@ -538,6 +621,7 @@ void loop() {
     else if (command == 'p') startPowerTest();
     else if (command == 'r') printPowerTest();
 #ifdef IR_TEST_RMT5
+    else if (command == 'd') startRawDump();
     else if (command == 'g' && receiverActive && !powerTest.active && !backlightTest.step) {
       if (edgeProbe == ESP_OK) {
         gpio_isr_handler_remove(kRxPin);
@@ -550,6 +634,9 @@ void loop() {
 #endif
   }
   pollReceiver();
+#ifdef IR_TEST_RMT5
+  pollRawDump();
+#endif
   pollBacklightTest();
   pollPowerTest();
   if (redraw && canvasReady) {
