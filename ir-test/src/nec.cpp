@@ -22,6 +22,29 @@ bool trailer(const nec::Symbol& symbol) {
   return shortMark(symbol) && (symbol.secondUs == 0 || symbol.secondHigh);
 }
 
+bool decodeBit(const nec::Symbol& symbol, bool& one) {
+  if (!lowHigh(symbol)) return false;
+#ifdef IR_TEST_RMT5
+  // 用相鄰兩次下降沿的間隔判讀。接收器可能把低、高電位的分界移動，
+  // 實測風扇遙控器的總長仍分成兩群。
+  constexpr uint16_t kMinMarkUs = 50;
+  constexpr uint16_t kMaxMarkUs = 850;
+  constexpr uint16_t kMinSpaceUs = 250;
+  constexpr uint32_t kMinPeriodUs = 650;
+  constexpr uint32_t kMaxPeriodUs = 2800;
+  constexpr uint32_t kBitThresholdUs = 1688;  // 1120 與 2250 µs 的中點約 1.69 ms
+  if (!inRange(symbol.firstUs, kMinMarkUs, kMaxMarkUs) || symbol.secondUs < kMinSpaceUs) return false;
+  const uint32_t period = static_cast<uint32_t>(symbol.firstUs) + symbol.secondUs;
+  if (period < kMinPeriodUs || period > kMaxPeriodUs) return false;
+  one = period >= kBitThresholdUs;
+  return true;
+#else
+  if (!shortMark(symbol)) return false;
+  one = inRange(symbol.secondUs, 1200, 2200);
+  return one || inRange(symbol.secondUs, 300, 850);
+#endif
+}
+
 }  // namespace
 
 namespace nec {
@@ -40,13 +63,9 @@ Frame decode(const Symbol* symbols, size_t count) {
 
   uint32_t raw = 0;
   for (unsigned bit = 0; bit < kBits; ++bit) {
-    const Symbol& symbol = symbols[bit + 1];
-    if (!lowHigh(symbol) || !shortMark(symbol)) return {};
-    if (inRange(symbol.secondUs, 1200, 2200)) {
-      raw |= uint32_t{1} << bit;
-    } else if (!inRange(symbol.secondUs, 300, 850)) {
-      return {};
-    }
+    bool one;
+    if (!decodeBit(symbols[bit + 1], one)) return {};
+    if (one) raw |= uint32_t{1} << bit;
   }
 
   const auto addressLo = static_cast<uint8_t>(raw);
