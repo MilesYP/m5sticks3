@@ -512,8 +512,8 @@ void pollReceiver() {
 #endif
 
   nec::Frame frame;
-  if (count <= nec::kFullFrameSymbols) {
-    nec::Symbol symbols[nec::kFullFrameSymbols];
+  if (count <= nec::kMaxFrameSymbols) {
+    nec::Symbol symbols[nec::kMaxFrameSymbols];
     for (size_t i = 0; i < count; ++i) {
       symbols[i] = {static_cast<uint16_t>(items[i].duration0), static_cast<uint16_t>(items[i].duration1),
                     items[i].level0 != 0, items[i].level1 != 0};

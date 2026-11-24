@@ -45,11 +45,41 @@ bool decodeBit(const nec::Symbol& symbol, bool& one) {
 #endif
 }
 
+#ifdef IR_TEST_RMT5
+bool shortGlitch(const nec::Symbol& symbol) {
+  // 保守地只合併低、高兩段均短於資料脈衝的干擾。
+  return lowHigh(symbol) && inRange(symbol.firstUs, 1, 150) && inRange(symbol.secondUs, 1, 250);
+}
+
+bool normalizeFrame(const nec::Symbol* input, size_t count, nec::Symbol* output) {
+  // 起始碼之前最多略過一對短脈衝，後面的起始碼仍須通過原檢查。
+  const size_t first = shortGlitch(input[0]) ? 1 : 0;
+  output[0] = input[first];
+  size_t used = 1;
+  for (size_t i = first + 1; i < count - 1; ++i) {
+    const auto& symbol = input[i];
+    if (shortGlitch(symbol)) {
+      auto& previous = output[used - 1];
+      if (!lowHigh(previous)) return false;
+      const uint32_t space = static_cast<uint32_t>(previous.secondUs) + symbol.firstUs + symbol.secondUs;
+      if (space > UINT16_MAX) return false;
+      previous.secondUs = static_cast<uint16_t>(space);
+      continue;
+    }
+    if (used >= nec::kFullFrameSymbols - 1) return false;
+    output[used++] = symbol;
+  }
+  if (used != nec::kFullFrameSymbols - 1) return false;
+  output[used] = input[count - 1];
+  return true;
+}
+#endif
+
 }  // namespace
 
 namespace nec {
 
-Frame decode(const Symbol* symbols, size_t count) {
+static Frame decodeExact(const Symbol* symbols, size_t count) {
   if (count != kFullFrameSymbols && count != kRepeatSymbols) return {};
   const Symbol& lead = symbols[0];
   if (!lowHigh(lead) || !inRange(lead.firstUs, 7500, 10500) ||
@@ -76,6 +106,19 @@ Frame decode(const Symbol* symbols, size_t count) {
 
   if ((addressLo ^ addressHi) == 0xFF) return {Kind::Standard, addressLo, command, raw};
   return {Kind::Extended, static_cast<uint16_t>(raw), command, raw};
+}
+
+Frame decode(const Symbol* symbols, size_t count) {
+#ifdef IR_TEST_RMT5
+  if (count > kFullFrameSymbols && count <= kMaxFrameSymbols) {
+    Symbol normalized[kFullFrameSymbols];
+    if (!normalizeFrame(symbols, count, normalized)) return {};
+    const Frame frame = decodeExact(normalized, kFullFrameSymbols);
+    // 整理過的訊框需同時吻合地址與指令反碼。
+    return frame.kind == Kind::Standard ? frame : Frame{};
+  }
+#endif
+  return decodeExact(symbols, count);
 }
 
 const char* name(Kind kind) {

@@ -26,6 +26,11 @@ struct Frame {
 };
 
 constexpr size_t kFullFrameSymbols = 34;
+#ifdef IR_TEST_RMT5
+constexpr size_t kMaxFrameSymbols = 64;
+#else
+constexpr size_t kMaxFrameSymbols = kFullFrameSymbols;
+#endif
 Frame decode(const Symbol* symbols, size_t count);
 const char* name(Kind kind);
 
