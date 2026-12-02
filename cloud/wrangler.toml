@@ -22,7 +22,8 @@ crons = ["*/30 * * * *"]
 [vars]
 DAILY_MAX_USD = "2"
 DAILY_MAX_TURNS = "200"
-# 價格（11-20 查 developers.openai.com；官方改價時改這裡）：gpt-live-1 每分鐘、web search 每次、後端 gpt-5.6-luna 每百萬 token
+# 價格（2026-12-03 核對 OpenAI）：GPT-Live 1.1 WebSocket 每分鐘、web search 每次、GPT-5.6 Luna 每百萬 token
+# WebRTC 暫停待機價不適用現有 WebSocket；語音按秒換算。
 LIVE_USD_PER_MIN = "0.05"
 SEARCH_USD = "0.01"
 BACKEND_IN_USD_PER_M = "0.2"

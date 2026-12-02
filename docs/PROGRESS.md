@@ -35,6 +35,11 @@
 
 ---
 
+### 2026-12-03 00:36｜Friday GPT-Live 1.1 與用量結算｜Codex
+- 做了什麼：Cloudflare 中控改請求 `gpt-live-1.1`。現有 16 kHz WebSocket 按秒換算 US$0.05／分鐘；搜尋每次 US$0.01，GPT-5.6 Luna token 另計。語音以最終用量結算，斷線時保留最後的有效回報或估算啟動後時間，並記錄未確認。搜尋以工具完成事件和 ID 記帳，後端 token 另計；SQLite 交易保護每日花費與累計餘額。
+- 驗收結果：Wrangler dry-run 打包通過；在本機 Worker、SQLite Durable Object 以模擬事件驗證模型與 16 kHz 設定、最終／斷線用量、重複事件、搜尋終止事件省略輸出，以及多筆費用同時入帳。正式部署、OpenAI 真實連線、實機語音與帳單對照待驗。
+- 工具鏈盤點：`bf88f40` 仍只在 Arduino 3 候選分支，IR2 工作樹有未提交修改。建議中控升級獨立上線；等 IR2 正式整合時，按既有決議導入 Arduino 3.2.1／IDF 5.4.2 並設為正式預設。
+
 ### 2026-11-26 17:56｜正式韌體 Arduino 3 日常實測通過與合併基準｜Codex
 - **驗收結果**：Miles 回報 `31-arduino3-validation` 使用兩天，未遇到異常、當機或非預期重啟。日常實測通過，依使用者回報記錄；本次未追加序列埠複核或 IR1 回退實機測試。
 - **建置依據**：`codex/arduino3-validation` 的 `bf88f40`，在 `~/Developer/m5sticks3-arduino3`。PlatformIO 環境 `m5sticks3-arduino3` 採 pioarduino `54.03.21-2`、Arduino 3.2.1／ESP-IDF 5.4.2。前次建置與 USB 燒錄驗證成功，板上回報 `v5.4.2-25-g858a988d6e`。

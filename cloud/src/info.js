@@ -6,9 +6,9 @@
 //   - 快訊：中央社 RSS（feedburner），網址清單在 wrangler 變數 NEWS_FEEDS（逗號分隔）
 //   - 語音額度：
 //       今日花費＝GPT-Live 連線秒數 × LIVE_USD_PER_MIN／60＋上網查詢次數 × SEARCH_USD＋後端模型 token
-//                （價格 11-20 查 developers.openai.com：gpt-live-1 $0.05/分、按秒計；web search $10/千次；
+//                （GPT-Live 1.1 WebSocket $0.05/分、按秒計；web search $10/千次；
 //                  gpt-5.6-luna $0.20／$1.20 每百萬 token）。session.closed 的 usage.seconds 為準，
-//                  還開著的 session 先用經過時間估（pending）。
+//                  斷線保留最近的累計回報；還開著的 session 以回報與經過時間估算。
 //       每日上限＝DAILY_MAX_USD（台北日期）
 //       帳上餘額＝CREDIT_USD（從 CREDIT_SINCE 那天 00:00 UTC 起儲值的總額，Miles 儲值後手動改）
 //                 − Costs API（GET /v1/organization/costs，要 admin key，secret OPENAI_ADMIN_KEY）到昨天（UTC）為止
@@ -237,25 +237,25 @@ export class InfoHub {
     // 今日花費放獨立的 usd:<台北日期>（不和 GptLink 的 quota:<日期> 共用物件，避免兩邊讀改寫互蓋）
     const qk = "usd:" + taipeiDate();
     const uk = "spendutc:" + utcDate();
-    const [q, u, tot, anc] = await Promise.all([this.storage.get(qk), this.storage.get(uk), this.storage.get("spend:total"), this.anchor()]);
-    const day = (q || 0) + usd;
-    const put = { [qk]: day, [uk]: (u || 0) + usd, "spend:total": (tot || 0) + usd };
-    if (anc) put["bal:anchor"] = { id: anc.id, spent: anc.spent + usd };   // 校正後的累計花費
-    await this.storage.put(put);
+    const day = await this.storage.transaction(async (txn) => {
+      const [q, u, tot, anc] = await Promise.all([txn.get(qk), txn.get(uk), txn.get("spend:total"), this.anchor(txn)]);
+      const today = (q || 0) + usd;
+      const put = { [qk]: today, [uk]: (u || 0) + usd, "spend:total": (tot || 0) + usd };
+      if (anc) put["bal:anchor"] = { id: anc.id, spent: anc.spent + usd };
+      await txn.put(put);
+      return today;
+    });
     this.log(`記帳 +$${usd.toFixed(4)}（${why}）→ 今日 $${day.toFixed(3)}`);
     await this.pushUsd();
   }
   // 11-21 餘額校正（wrangler [vars] BALANCE_USD＋BALANCE_SET）：回傳 {id, usd, spent}；沒設＝null。
   // BALANCE_SET 換了（重新校正）就把累計花費歸零
-  async anchor() {
+  async anchor(storage = this.storage) {
     const usd = parseFloat(this.env.BALANCE_USD);
     const id = String(this.env.BALANCE_SET || "").trim();
     if (!Number.isFinite(usd) || !id) return null;
-    const a = await this.storage.get("bal:anchor");
-    if (a && a.id === id) return { id, usd, spent: a.spent || 0 };
-    await this.storage.put("bal:anchor", { id, spent: 0 });
-    this.log(`餘額校正：$${usd}（${id}），累計花費歸零`);
-    return { id, usd, spent: 0 };
+    const a = await storage.get("bal:anchor");
+    return { id, usd, spent: a?.id === id ? a.spent || 0 : 0 };
   }
   async todayUsd() {
     const d = (await this.storage.get("usd:" + taipeiDate())) || 0;

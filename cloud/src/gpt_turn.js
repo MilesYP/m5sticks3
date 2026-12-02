@@ -16,9 +16,9 @@
 //   - session closed（expired 等）時：還沒開口 → 帶上下文重開並重送這輪已收到的音訊；已在回答 → 用已收到的結束
 //   - 每日額度（台北日期，A5-2 起用美金）：今日花費（info.js 記帳＋還開著的 session 估計）≥ DAILY_MAX_USD
 //     或輪數 ≥ DAILY_MAX_TURNS（防程式出錯一直重開的保險）就拒絕。花費：session.closed 的 usage.seconds
-//     × 單價（沒收到就用連線經過時間）＋委派的搜尋次數與 token（info.js prices()）
+//     × 單價（沒收到最終值時保留最近有效用量；已啟動但無用量才估經過時間）＋委派的搜尋與 token
 //   - B4：逐字稿每 TEXT_EVERY_MS 合併送 {"t":"text","role":"user|assistant","s":"…"}；Friday 的字也扣到 stop 之後
-import { LiveSession, XS_INSTRUCTIONS, XS_DELEGATION, historyToInput, bytesFromB64, pcmFromBytes } from "./gpt_live.js";
+import { LiveSession, XS_INSTRUCTIONS, XS_DELEGATION, historyToInput, bytesFromB64, pcmFromBytes, voiceUsageSeconds } from "./gpt_live.js";
 import { makeStreamEncoder, decodeMulaw } from "./adpcm.js";
 import { toTw } from "./s2t.js";
 import { taipeiDate, quotaLimits, liveUsd, backendUsd } from "./info.js";
@@ -102,6 +102,7 @@ export class GptLink {
     this.sendJson = sendJson;   // (ws, obj)
     this.info = info;           // A5-2：InfoHub（記帳、送美金額度給裝置）
     this.live = new Set();      // 還沒記帳的 GPT-Live session（估計今日花費用）
+    this.backendCharges = new WeakMap();  // 每個 session 已記帳的 Responses 與搜尋 ID
     if (info) info.pendingFn = () => this.pendingUsd();
     this.sess = null;           // 目前可用的 LiveSession（已 started）
     this.opening = null;        // 正在開的 Promise
@@ -206,22 +207,32 @@ export class GptLink {
         } catch (e) {
           // 委派設定被拒（例如帳號沒有那個後端模型）→ 不帶委派重開一次，至少能對話
           this.log("帶委派開 session 失敗，改不帶委派：" + e.message);
-          s.close(3000);
+          this.closeLive(s, "改用無委派連線");
           const s2 = await LiveSession.open(this.env.OPENAI_API_KEY);
           this.live.add(s2);
           s2.on((ev) => this.onLive(s2, ev));
-          await s2.start(opts);
+          try {
+            await s2.start(opts);
+          } catch (error) {
+            this.closeLive(s2, "無委派連線啟動失敗");
+            throw error;
+          }
           this.log(`session 就緒 ${Date.now() - t0} ms（帶上下文 ${ctx.length} 輪、不能上網查）`);
           return s2;
         }
       }
-      await s.start(opts);
+      try {
+        await s.start(opts);
+      } catch (error) {
+        this.closeLive(s, "連線啟動失敗");
+        throw error;
+      }
       this.log(`session 就緒 ${Date.now() - t0} ms（帶上下文 ${ctx.length} 輪）`);
       return s;
     })();
     this.opening = p;
     p.then((s) => {
-      if (this.opening !== p) { s.close(5000); return; }   // 已被取代
+      if (this.opening !== p) { this.closeLive(s, "連線已被取代"); return; }
       this.opening = null;
       this.sess = s;
       if (this.turn === t && !t.done) { t.sess = s; this.pump(); }
@@ -247,19 +258,50 @@ export class GptLink {
     });
   }
 
-  // A5-2：session 結束記帳一次（session.closed 的 usage.seconds 為準；沒有就用連線經過時間）
+  // 最終值優先；斷線或逾時時保留最近用量，並在記帳 log 標明未確認。
   chargeSession(s, ev) {
-    if (!this.live.has(s)) return;
-    this.live.delete(s);
-    const secs = ev && ev.usage && Number.isFinite(ev.usage.seconds) ? ev.usage.seconds : (Date.now() - s.t0) / 1000;
-    const how = ev && ev.usage && Number.isFinite(ev.usage.seconds) ? "usage.seconds" : "經過時間估";
-    if (this.info) this.info.addSpend(liveUsd(this.env, secs), `GPT-Live ${secs.toFixed(0)} 秒（${how}）`).catch(() => {});
+    if (!this.live.delete(s)) return;
+    const finalSeconds = voiceUsageSeconds(ev);
+    const reportedSeconds = voiceUsageSeconds(s.lastUsage);
+    if (finalSeconds === null && reportedSeconds === null && !s.started) return;
+    const secs = finalSeconds ?? reportedSeconds ?? ((s.endedAt ?? Date.now()) - s.started._at) / 1000;
+    const how = finalSeconds !== null ? "最終用量" : reportedSeconds !== null ? "最後回報，最終用量未確認" : "啟動後經過時間估，最終用量未確認";
+    if (this.info) this.info.addSpend(liveUsd(this.env, secs), `GPT-Live ${secs.toFixed(1)} 秒（${how}）`).catch((error) => this.log("語音記帳失敗：" + error.message));
   }
   pendingUsd() {
     let s = 0;
     const now = Date.now();
-    for (const x of this.live) s += liveUsd(this.env, (now - x.t0) / 1000);
+    for (const x of this.live) {
+      const elapsed = x.started ? ((x.endedAt ?? now) - x.started._at) / 1000 : 0;
+      s += liveUsd(this.env, Math.max(elapsed, voiceUsageSeconds(x.lastUsage) ?? 0));
+    }
     return s;
+  }
+
+  chargeBackend(s, n) {
+    if (!this.info) return;
+    const terminal = ["response.completed", "response.failed", "response.incomplete", "response.cancelled"].includes(n.type);
+    const searchDone = n.type === "response.web_search_call.completed";
+    if (!terminal && !searchDone) return;
+    let seen = this.backendCharges.get(s);
+    if (!seen) {
+      seen = { responses: new Set(), searches: new Set() };
+      this.backendCharges.set(s, seen);
+    }
+    const responseId = n.response?.id;
+    if (terminal && responseId && seen.responses.has(responseId)) return;
+    if (terminal && responseId) seen.responses.add(responseId);
+    // Live 的終止事件可能省略 output；新版改看搜尋完成事件，保留舊事件格式的補記。
+    const searchIds = searchDone ? [n.item_id] : (n.response?.output ?? [])
+      .filter(item => item?.type === "web_search_call").map(item => item.id);
+    let searches = 0;
+    for (const id of searchIds) {
+      if (!id || seen.searches.has(id)) continue;
+      seen.searches.add(id);
+      searches++;
+    }
+    const usd = backendUsd(this.env, terminal ? n.response?.usage : null, searches);
+    if (usd > 0) this.info.addSpend(usd, `委派 ${searches} 次搜尋＋token`).catch((error) => this.log("委派記帳失敗：" + error.message));
   }
 
   onLive(s, ev) {
@@ -283,6 +325,7 @@ export class GptLink {
       }
       return;
     }
+    if (ev.type === "response.event") this.chargeBackend(s, ev.event || {});
     const t = this.turn;
     if (!t || t.done || t.sess !== s) return;   // 上一輪晚到的資料：丟掉
     switch (ev.type) {
@@ -313,8 +356,6 @@ export class GptLink {
         if (n.type === "response.completed" || n.type === "response.failed" || n.type === "response.incomplete" || n.type === "response.cancelled") {
           if (t.delegating > 0) t.delegating--;
           const u = n.response && n.response.usage;
-          const calls = ((n.response && n.response.output) || []).filter((o) => o && o.type === "web_search_call").length;
-          if (this.info) this.info.addSpend(backendUsd(this.env, u, calls), `委派 ${calls} 次搜尋＋token`).catch(() => {});
           this.log(`委派結束 ${n.type}，耗時 ${Date.now() - t.delegateAt} ms${u ? "｜後端用量 " + JSON.stringify(u).slice(0, 200) : ""}`);
           t.lastOutAt = Math.max(t.lastOutAt, Date.now());   // 查完後給模型時間開口
         } else if (n.type && n.type.includes("web_search") && n.type.endsWith("completed")) {

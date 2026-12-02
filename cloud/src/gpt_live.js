@@ -9,11 +9,16 @@
 //   - 逐字稿 session.input_transcript.delta／session.output_transcript.delta（delta 欄位），沒有 done
 //   - session.input_audio.mute／unmute（回 muted／unmuted），mute 不會停止已在產生的語音
 //   - 結束：先等 session.closed 的處理掛好再送 session.close；約 15 秒沒來就當作未確認
-//   - 計費照連線時間（約 $3／小時），session.usage.updated 是累計值，不能相加
+//   - WebSocket 按使用秒數計費，session.usage.updated 是累計值，不能相加
 // Cloudflare Worker 對外開 WebSocket：fetch() 帶 Upgrade 標頭 → resp.webSocket → accept()。
 export const LIVE_URL = "https://api.openai.com/v1/live/sessions";
-export const LIVE_MODEL = "gpt-live-1";
+export const LIVE_MODEL = "gpt-live-1.1";
 export const LIVE_RATE = 16000;   // 與裝置相同，不用重取樣
+
+export function voiceUsageSeconds(event) {
+  const seconds = event?.usage?.seconds;
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+}
 
 // ── base64 ↔ bytes（btoa 只吃字串，分段組，避免參數過多爆堆疊）──
 export function b64FromBytes(u8) {
@@ -55,16 +60,17 @@ export class LiveSession {
 
   constructor(ws) {
     this.ws = ws;
-    this.t0 = Date.now();
     this.started = null;      // session.started 事件
     this.closedEv = null;     // session.closed 事件
     this.lastUsage = null;    // 最近一次 session.usage.updated（累計值）
     this.sockClosed = false;
+    this.endedAt = null;
     this.handlers = [];
     ws.addEventListener("message", (e) => this._onMsg(e.data));
     ws.addEventListener("close", (e) => {
       this.sockClosed = true;
-      this._emit({ type: "_socket.close", code: e.code, reason: e.reason, _at: Date.now() });
+      this.endedAt ??= Date.now();
+      this._emit({ type: "_socket.close", code: e.code, reason: e.reason, _at: this.endedAt });
     });
     ws.addEventListener("error", (e) => {
       this._emit({ type: "_socket.error", message: e && e.message ? e.message : String(e), _at: Date.now() });
@@ -77,8 +83,10 @@ export class LiveSession {
     try { ev = JSON.parse(data); } catch { return; }
     ev._at = Date.now();
     if (ev.type === "session.started") this.started = ev;
-    else if (ev.type === "session.closed") this.closedEv = ev;
-    else if (ev.type === "session.usage.updated") this.lastUsage = ev;
+    else if (ev.type === "session.closed") {
+      this.closedEv = ev;
+      this.endedAt ??= ev._at;
+    } else if (ev.type === "session.usage.updated" && voiceUsageSeconds(ev) !== null) this.lastUsage = ev;
     this._emit(ev);
   }
   _emit(ev) {

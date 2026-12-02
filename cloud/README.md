@@ -52,7 +52,7 @@ npx wrangler secret put OPENAI_API_KEY   # 貼上你的 OpenAI API key；只存�
 編碼器在 `src/adpcm.js`（IMA ADPCM、μ-law），細節見 `../docs/M1B-架構.md` 第 4 節。
 
 
-## GPT-Live（B3c＋B4，11-20）
+## GPT-Live 1.1
 - 部署前一次性：`npm install`（裝 `opencc-js` 簡轉繁）。
 - 設定（`wrangler.toml` 的 `[vars]`，可用 `npx wrangler deploy --var 名稱:值` 暫時覆蓋）：`DAILY_MAX_USD`／`DAILY_MAX_TURNS`（每日額度，A5-2 起以美金為主）、`OUT_GAIN`（回覆音量倍數，預設 1）、`GPT_VOICE`（聲音，預設 `meridian`）。
 - Friday 的記憶：改 `persona/friday.md`（進 repo）或 `persona/miles.local.md`（不進 repo，範本 `persona/miles.example.md`）後跑 `cloud/persona.sh`（不用重新部署；`cloud/persona.sh show` 看中控存的長度）。
@@ -77,4 +77,6 @@ cd ~/Developer/m5sticks3/cloud && read -rs "K?貼上 admin key 後按 Enter：" 
 
 **驗證**：`https://sticks3-hub.<子網域>.workers.dev/info?t=<HUB_TOKEN>` 看快取（加 `&refresh=1` 強制更新）。網址含 token，只在自己的瀏覽器開。
 
-**餘額怎麼算、誤差**：餘額＝`CREDIT_USD`－Costs API 從 `CREDIT_SINCE` 到昨天（UTC，台北早上 8 點換日）的花費－中控記的今天花費。Costs API 有延遲，剛過 UTC 換日那幾個小時「昨天」可能還沒結算完，餘額會高估幾分錢；中控自己記的今天花費是估計（GPT-Live 用 `usage.seconds`、上網查用搜尋次數與 token），跟後台可能差幾分錢。
+**計費**：GPT-Live 1.1 在目前的 WebSocket 架構下是 US$0.05／分鐘，依秒數換算。WebRTC 暫停待機的 US$0.02／分鐘適用於另一種連線方式。以 `session.closed` 的 `usage.seconds` 結算；斷線時保留最後的累計秒數，已啟動且完全沒有用量才估算經過時間，兩種情況都會記錄「最終用量未確認」。上網搜尋每次 US$0.01，後端 token 另外計價。[OpenAI 現行價格](https://developers.openai.com/api/docs/pricing)
+
+**餘額怎麼算、誤差**：餘額＝`CREDIT_USD`－Costs API 從 `CREDIT_SINCE` 到昨天（UTC，台北早上 8 點換日）的花費－中控記的今天花費。Costs API 有入帳延遲；裝置顯示的是中控推算的餘額，可能和 OpenAI 後台有落差。
