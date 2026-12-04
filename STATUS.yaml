@@ -14,8 +14,8 @@ work_items:
   goal: 正式韌體加入紅外線學習與發射：語音共存驗收後接 Friday 語音控制、清單上傳與改名後台，最後併回 main。
   write_scope:
   - ~/Developer/m5sticks3-irint（claude/ir-integration）
-  checkpoint: 轉換自 docs/PROGRESS.md〈目前狀態〉（Codex 2026-12-04 22:14 交接，commit 4daa46c）。接手位置 m5sticks3-irint／claude/ir-integration。4721877 風扇專頁與體感 B 鍵修正已驗收；36-ir-voice-check 是 Codex 8 個本機未提交檔（含 PROGRESS），待驗收後由負責 AI commit。冷氣漏收、關機失敗與電視遙控器測試依彥邦指示延後。ir2 為 Claude Coolix 實機對照版，保留。
-  next_action: 彥邦實測 36-ir-voice-check：語音待機、錄音、播放時用 ir+／ir- 發射，核對風量逐檔變動與語音不中斷。
+  checkpoint: AGY 本輪在主資料夾 m5sticks3 完成 M5-001 接手確認與 claim，未改動任何程式碼。因 M5-001 工作樹在同層 ~/Developer/m5sticks3-irint（claude/ir-integration），本 session 未存取 Codex 留下的 36-ir-voice-check 8 個未提交檔（4721877 之後）。狀態維持 waiting，等彥邦實測 36-ir-voice-check，或改在 m5sticks3-irint 開 session 檢視與 commit。
+  next_action: 彥邦實測 36-ir-voice-check（語音待機、錄音、播放時用 ir+／ir- 發射，核對風量逐檔變動與語音不中斷）；要改程式或 commit 時改從 ~/Developer/m5sticks3-irint 啟動。
   waiting:
     'on': 使用者
     reason: 36-ir-voice-check 已燒錄，等實機驗收語音與紅外線共存
@@ -24,14 +24,14 @@ work_items:
   - ~/Developer/m5sticks3-irint
   - ~/Developer/m5sticks3-ir2（codex/ir2 b7c06a0，Coolix 對照版）
   verification: []
-  updated_at: '2026-12-04T23:06:59+08:00'
+  updated_at: '2026-12-05T00:42:44+08:00'
   updated_by:
-    ai: Claude
-    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
-  checkpoint_at: '2026-12-04T23:06:59+08:00'
+    ai: AGY
+    session_id: b62a85fe-a0b8-4c70-b8d6-80bb8118d90d
+  checkpoint_at: '2026-12-05T00:42:39+08:00'
   checkpoint_by:
-    ai: Claude
-    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+    ai: AGY
+    session_id: b62a85fe-a0b8-4c70-b8d6-80bb8118d90d
 - id: M5-002
   title: RF 工具箱 R2 被動接收解碼
   kind: item
