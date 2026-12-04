@@ -32,3 +32,7 @@ tools/sim/.out/
 # 平行開發的 git worktree（各自是其他分支）與本機備份（nvs 可能含 Wi-Fi 設定），都不進 repo
 branches/
 backup/
+
+# 原廠手冊、datasheet、第三方韌體與外殼 CAD 參考：著作權屬原作者，只留本機不進公開 repo
+官方說明書/
+cad/

@@ -217,10 +217,8 @@ work_items:
   title: 分支資料夾搬進 branches/
   kind: item
   state: todo
-  stage: 搬移完成，待 push
-  owner:
-    ai: Claude
-    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  stage: 完成
+  owner: null
   goal: 同層 5 個 git worktree 以 git worktree move 搬進 m5sticks3/branches/（改為看得懂的名稱），nvs-backup 移到 backup/，路徑與規則同步更新，未 commit 修改不遺失。
   write_scope:
   - .gitignore
@@ -228,15 +226,25 @@ work_items:
   - docs/rules/Codex協作.md
   - branches/
   - backup/
-  checkpoint: 5 個 worktree 以 git worktree move 搬進 branches/（ir-integration、ir-coolix、rf-lab、arduino3、m4-2-old；原同層 m5sticks3-irint／ir2／rf／arduino3／m4-2，中途曾放 .worktrees/ 後改名），nvs-backup 移到 backup/；worktree list 全新路徑、無 prunable，未 commit 數不變。.gitignore、AGENTS.md §2（對照表、禁止 prune）、Codex協作.md、M5-001～003 路徑已更新。
-  next_action: push 等彥邦決定；之後開 session 從 branches/<名稱> 啟動。
+  - Claude outputs/
+  - tools/sim/.out/
+  - acceptance-test/.pio/ ble-mouse-ref/.pio/ ir-test/.pio/ rssi-test/.pio/ selftest/.pio/（編譯快取）
+  checkpoint: 分支資料夾在 branches/（ir-integration、ir-coolix、rf-lab、arduino3），nvs 在 backup/。m4-2 已併回：docs/img 兩張圖備份到 backup/m4-2-img 後 git worktree remove（分支 codex/m4-2 保留）。依使用者同意刪可重建的編譯快取（5 個舊測試專案 .pio）、tools/sim/.out、Claude outputs/sticks3_ui_sitemap.html（git 歷史可找回）。.gitignore 加官方說明書/、cad/。
+  next_action: 無；之後開 agent 從 branches/<名稱> 啟動，開場先讀主資料夾 AGENTS.md。
   waiting: null
-  verification: []
-  updated_at: '2026-12-05T00:56:16+08:00'
+  verification:
+  - check: worktree 搬移與清理
+    result: passed
+    evidence: git worktree list 4 個分支皆在 branches/、無 prunable；ir-integration 8 個未 commit 檔與各分支 HEAD 不變；m4-2 圖 cmp 一致後才移除；hooks find_project 由 branches 內解析到主資料夾 STATUS；中控 /api/state 讀 m5sticks3 available。
+    checked_at: '2026-12-05T01:04:55+08:00'
+    verifier:
+      ai: Claude
+      session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  updated_at: '2026-12-05T01:05:00+08:00'
   updated_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
-  checkpoint_at: '2026-12-05T00:56:08+08:00'
+  checkpoint_at: '2026-12-05T01:04:55+08:00'
   checkpoint_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
