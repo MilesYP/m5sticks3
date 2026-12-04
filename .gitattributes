@@ -1,0 +1,2 @@
+# docs/PROGRESS.md 只追加：分支合併時兩邊新加的紀錄都保留（git 內建 union），避免每次在同一處插入就衝突
+docs/PROGRESS.md merge=union
