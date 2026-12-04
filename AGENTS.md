@@ -1,7 +1,7 @@
 # AGENTS.md — M5StickS3 專案規則（Claude、Codex、AGY 共用）
 
 > 唯一規則來源（`CLAUDE.md` 只是指回本檔的入口）。上限 12 KB；細節放 `docs/rules/`，**改到相關功能前先讀對應全文**。
-> 完整產品規格見 `docs/M5StickS3+RF Pack S3.md`（PRD）。本檔是「怎麼做」的工程約定，PRD 是「做什麼」。硬體驗收紀錄見 `docs/hardware-acceptance-test.md`。
+> 完整產品規格見 `docs/M5StickS3+RF Pack S3.md`（PRD）。本檔是「怎麼做」的工程約定，PRD 是「做什麼」。硬體驗收紀錄見 `test_env/hardware-acceptance-test.md`。
 > 程式碼版本控管：GitHub `MilesYP/m5sticks3`（公開），本機位置 `~/Developer/m5sticks3/`。
 > 本檔由 Miles 決定；任何 AI 要改本檔或 `docs/rules/` 先問 Miles。
 
@@ -18,8 +18,8 @@
 | :-- | :-- | :-- |
 | `docs/` | PRD、執行計劃、**介面規格**、啟動 prompt、硬體驗收紀錄 | — |
 | `docs/design/` | **介面設計總則**（README）、共用元件目錄（COMPONENTS）、各頁定案截圖（img/）——所有新畫面先讀 | 11-23 定稿 |
-| `selftest/` | StickS3 本體硬體自檢（PlatformIO 專案） | ✅ 已通過 |
-| `acceptance-test/` | RF Pack CC1101/nRF24 SPI 驗收 v5（PlatformIO 專案） | ✅ 已通過 |
+| `test_env/selftest/` | StickS3 本體硬體自檢（PlatformIO 專案） | ✅ 已通過 |
+| `test_env/acceptance-test/` | RF Pack CC1101/nRF24 SPI 驗收 v5（PlatformIO 專案） | ✅ 已通過 |
 | `tools/sim/` | 畫面模擬器：真 M5GFX 核心在電腦上畫表情頁／資訊頁、輸出圖檔（`bash tools/sim/build.sh face|info|anim|lowbat|bench`，見該資料夾 README） | 11-21 |
 | `firmware/` | **正式韌體**（PlatformIO 專案，第 4 節模組放在 `firmware/src/`） | M0 驗收通過；M1-A 切片 1–5（A4 直橫雙版面＋合成波表情、**A5-1 資訊頁** 11-20、A5-2 雲端資料實作完待驗收）、**M1-B 全部完成**（11-20，助理 Friday；進度見 `docs/PROGRESS.md`） |
 
@@ -35,7 +35,7 @@
 - 誰負責哪個工作項目、在哪個資料夾與分支，**以 STATUS 為準**；一個項目同時只有一位 AI 負責，改檔前先 `claim`，範圍外的檔先問 Miles。
 - Claude 與 Codex 都可以改正式韌體 `firmware/`（2026-11-23 起共同維護，2026-12-04 Miles 決定保留）；一次只做一件事、commit 小一點、開工前 `git pull`。
 - **平行開發一律用 git worktree（放在主資料夾的 `branches/<名稱>`，例：`git worktree add branches/rf-lab codex/rf-lab`），不要在主資料夾切分支**：主資料夾是 `main`，在那裡 `git checkout` 會換掉別人的工作檔（11-22 發生過）。在 worktree 工作時，進度一樣寫到主資料夾的 STATUS（`--project /Users/miles/Developer/m5sticks3`）。
-- **資料夾慣例（全文 `docs/rules/資料夾.md`）**：`branches/` 是其他分支的 worktree，主資料夾工作時不碰，**不准 `git worktree prune`**；`raw/` 是參考與歷史資料，除非 Miles 指定一律不碰（目錄 `raw/_inventory.md`）；AI 產出的截圖、報告放 `cowork/<用途>/`，收尾刪過渡檔。
+- **資料夾慣例（全文 `docs/rules/資料夾.md`）**：`branches/` 是其他分支的 worktree，主資料夾工作時不碰，**不准 `git worktree prune`**；`raw/` 是參考與歷史資料，除非 Miles 指定一律不碰（目錄 `raw/_inventory.md`）；測試程式放 `test_env/`、測試產出放 `test_env/_results/`（不進 repo）；AI 產出的截圖、報告放 `cowork/<用途>/`，收尾刪過渡檔。
 - 併回 `main` 由 Miles 決定時機；併回前照 `docs/rules/Codex協作.md` 第 6 節交件。
 - **絕不提交或讀取**：`firmware/src/secrets.h`、`firmware/persona_local/`、`cloud/persona/miles.local.md`、任何密碼／token／Wi-Fi 帳密。
 

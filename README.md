@@ -13,8 +13,8 @@
 | :-- | :-- |
 | `CLAUDE.md` | 工程約定與鐵則（給 Claude Code 的常駐上下文） |
 | `docs/` | PRD、養成計畫、啟動 prompt |
-| `selftest/` | 階段二：StickS3 本體硬體自檢（PlatformIO 專案） |
-| `acceptance-test/` | 階段四：RF Pack 的 CC1101 / nRF24 SPI 驗收（PlatformIO 專案） |
+| `test_env/selftest/` | 階段二：StickS3 本體硬體自檢（PlatformIO 專案） |
+| `test_env/acceptance-test/` | 階段四：RF Pack 的 CC1101 / nRF24 SPI 驗收（PlatformIO 專案） |
 | `firmware/` | 正式韌體（尚未建立） |
 
 每個子資料夾都是獨立的 PlatformIO 專案：VS Code「Open Folder」開該子資料夾，再 Build / Upload。

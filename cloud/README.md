@@ -56,7 +56,7 @@ npx wrangler secret put OPENAI_API_KEY   # 貼上你的 OpenAI API key；只存�
 - 部署前一次性：`npm install`（裝 `opencc-js` 簡轉繁）。
 - 設定（`wrangler.toml` 的 `[vars]`，可用 `npx wrangler deploy --var 名稱:值` 暫時覆蓋）：`DAILY_MAX_USD`／`DAILY_MAX_TURNS`（每日額度，A5-2 起以美金為主）、`OUT_GAIN`（回覆音量倍數，預設 1）、`GPT_VOICE`（聲音，預設 `meridian`）。
 - Friday 的記憶：改 `persona/friday.md`（進 repo）或 `persona/miles.local.md`（不進 repo，範本 `persona/miles.example.md`）後跑 `cloud/persona.sh`（不用重新部署；`cloud/persona.sh show` 看中控存的長度）。
-- 先導測試：`cloud/lab.sh info|pin|all|more`（報告存 `docs/lab/`，不進 repo）。
+- 先導測試：`cloud/lab.sh info|pin|all|more`（報告存 `test_env/_results/lab/`，不進 repo）。
 - 協定（`mode`、`text`、`error`、`usage`）見 `../docs/M1B-架構.md` 第 4 節「B3c＋B4 協定」。
 
 ## 資訊頁雲端資料（A5-2，11-20）：天氣、快訊、語音額度（美金）

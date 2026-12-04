@@ -26,7 +26,7 @@ AGC 設定：`1 CHIP DEFAULT`＝03 40 91（晶片出廠值）；`2 LIB 0xC7`＝C
 
 ## 怎麼跑
 1. RF Pack 插好、433 天線鎖好。**拔 USB → 按兩下電源鍵關機 → 等 10 秒**再接回（CC1101 不隨 ESP32 重開機斷電）。
-2. VS Code「File → Open Folder」→ `~/Developer/m5sticks3/rssi-test`。
+2. VS Code「File → Open Folder」→ `~/Developer/m5sticks3/test_env/rssi-test`。
 3. ✓ Build → 長按電源鍵到綠燈閃 → 放開 → → Upload → 短按電源鍵啟動。
 4. 開 Serial Monitor（每秒印一行狀態，每次擷取結束印結果表）。
 5. 確認 `MARC 0D`、`FSCAL1` 不是 `3F`、`VER 14`、`RXdrop 0`。

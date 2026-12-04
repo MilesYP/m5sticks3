@@ -167,7 +167,7 @@ constexpr uint32_t BAT_BLINK_MS       = 500;    // 低電量閃爍半週期（�
 constexpr uint32_t BAT_CHG_POLL_MS    = 1000;   // CHG_STAT 讀取間隔
 constexpr uint8_t  BAT_LOG_EVERY_POLLS = 10;    // 幾次讀取存一筆（＝10 秒）
 constexpr int      BAT_LOG_SAMPLES    = 2160;   // 環形紀錄筆數（10 秒一筆 ＝ 6 小時，PSRAM 約 26KB）
-// ── A4b 充電表情（11-21）：插線＝充電中（看 USB 輸入，不看會來回跳的 CHG_STAT）；「充飽」看電壓（docs/lab/chg-1120-1651.txt）──
+// ── A4b 充電表情（11-21）：插線＝充電中（看 USB 輸入，不看會來回跳的 CHG_STAT）；「充飽」看電壓（test_env/_results/lab/chg-1120-1651.txt）──
 constexpr uint8_t  BAT_PLUG_DEBOUNCE  = 2;      // 連續幾次（每秒一次）讀到同樣的「有／沒有 USB」才算數
 constexpr int      BAT_FULL_WIN       = 30;     // 電池電壓歷史：10 秒一筆 × 30 ＝ 5 分鐘
 constexpr int      BAT_FULL_MV        = 4100;   // 5 分鐘平均 ≥ 這個…

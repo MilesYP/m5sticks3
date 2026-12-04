@@ -4,13 +4,13 @@
 
 ## 建置
 
-📋 ：cd ~/Developer/m5sticks3/ir-test && pio run
+📋 ：cd ~/Developer/m5sticks3/test_env/ir-test && pio run
 
 預設建置 `m5sticks3`，沿用 `selftest/` 的板卡與函式庫版本，使用 Arduino 2.0.17 隨附的 ESP-IDF 4.4 RMT 驅動。畫面連結正式韌體的 `ui_kit` 與 `ui_fx`。
 
 新版 RMT 對照用 `m5sticks3-rmt5`。建置使用 pioarduino 54.03.21-2／Arduino 3.2.1／ESP-IDF 5.4。接收使用 1 MHz、128 個硬體脈衝記錄、128 個接收緩衝記錄、1 µs 最短脈衝和 20 ms 結束門檻。每筆收到後由主迴圈取走資料，再啟動下一筆接收。保留相同的 NEC 解碼、畫面與供電診斷。
 
-📋 ：cd ~/Developer/m5sticks3/ir-test && pio run -e m5sticks3-rmt5
+📋 ：cd ~/Developer/m5sticks3/test_env/ir-test && pio run -e m5sticks3-rmt5
 
 ## 切換共用測試板
 
@@ -20,11 +20,11 @@
 
 確認可覆寫板上的正式韌體後燒錄，燒完開啟序列埠。若燒錄後畫面仍停在下載模式，短按電源鍵重置。
 
-📋 ：cd ~/Developer/m5sticks3/ir-test && pio run -t upload -t monitor
+📋 ：cd ~/Developer/m5sticks3/test_env/ir-test && pio run -t upload -t monitor
 
 燒錄新版 RMT 對照環境時指定目標環境，重印狀態應看到 `RMT=IDF5`。
 
-📋 ：cd ~/Developer/m5sticks3/ir-test && pio run -e m5sticks3-rmt5 -t upload -t monitor
+📋 ：cd ~/Developer/m5sticks3/test_env/ir-test && pio run -e m5sticks3-rmt5 -t upload -t monitor
 
 ## 驗收
 

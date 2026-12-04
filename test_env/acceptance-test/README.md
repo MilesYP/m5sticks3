@@ -7,7 +7,7 @@
 
 ## 怎麼跑
 1. RF Pack 插好、天線鎖好。若之前跑過其他 RF 程式，先**拔 USB → 按兩下電源鍵關機 → 等 10 秒**再接回（CC1101 不隨 ESP32 重開機斷電）。
-2. VS Code「File → Open Folder」→ `~/Developer/m5sticks3/acceptance-test`。
+2. VS Code「File → Open Folder」→ `~/Developer/m5sticks3/test_env/acceptance-test`。
 3. ✓ Build → 長按電源鍵到綠燈閃 → 放開 → → Upload → 短按電源鍵啟動。
 4. 開 Serial Monitor 後按**正面藍鍵 A** 重測並重印報告。
 
@@ -23,4 +23,4 @@
 ## 版本歷程（為什麼是 v5）
 - v1~v4 用手寫 SPI 讀寫 CC1101，時序在這塊板子上會「每隔一次交易出錯」，甚至讓晶片卡住，結果無法判斷硬體好壞。
 - v5 改用 Bruce 同款的 SmartRC-CC1101-Driver-Lib（bmorcelli 分支，鎖 commit `7bba5217`），一次全數通過。
-- 詳細工程結論見專案文件 `claude/hardware-acceptance-test.md`。
+- 詳細工程結論見專案文件 `test_env/hardware-acceptance-test.md`。

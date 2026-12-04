@@ -85,7 +85,7 @@ flowchart TD
 
 **B3c 定案（官方文件 11-19 查證）**：GPT-Live 沒有「使用者講完」指令、沒有「回答講完」事件（`session.output_audio.delta` 無時間欄位、無 done），逐字稿 `session.input_transcript.delta`／`session.output_transcript.delta` 也沒有 done；session 結束時 `session.closed`（reason 含 `expired`）。做法與先導測試的判定規則見 `docs/StickS3 執行計劃.md` B3c 列。
 
-**B3c 先導測試（2026-11-20，`cloud/src/lab.js`，報告原檔在 `docs/lab/`）**：中控把 B3b-5 存的錄音直接送 GPT-Live（`/lab`，`cloud/lab.sh` 呼叫），不需裝置。
+**B3c 先導測試（2026-11-20，`cloud/src/lab.js`，報告原檔在 `test_env/_results/lab/`）**：中控把 B3b-5 存的錄音直接送 GPT-Live（`/lab`，`cloud/lab.sh` 呼叫），不需裝置。
 - **新發現（官方文件沒寫）**：
   1. GPT-Live **沒講話時也每 100ms 送一則靜音 `output_audio.delta`**（RMS 中位 −120 dBFS、最大約 −50；講話 −50～−16）→ 開口／講完一律看音量（每則 RMS > −50 dBFS＝有聲），不能看有沒有收到。第一輪測試因此全部誤判、作廢。
   2. 預設 `delegation={type:"client"}`：問天氣時模型送 `session.delegation.created` 想交給後端工具，沒接工具就講完「我幫你查一下」停住 → 人設加「沒有即時資訊工具，被問到直接說查不到再給一般建議」，實測有效。
