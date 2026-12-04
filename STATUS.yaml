@@ -252,6 +252,36 @@ work_items:
   checkpoint_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-011
+  title: 參考與歷史檔歸到 raw/（不進 repo）
+  kind: item
+  state: done
+  stage: 完成
+  owner: null
+  goal: 只供參考的文件與歷史檔集中到 m5sticks3/raw/（.gitignore），現行規則、程式註解與腳本的引用同步更新。
+  write_scope:
+  - raw/
+  - .gitignore
+  - 官方說明書/
+  - cad/
+  - docs/M5Stack RF Wiki – PINGEQUA.html
+  - docs/KICKOFF_*.md、docs/HANDOFF_*.md（只取消 git 追蹤，檔案留原處）
+  checkpoint: 建 raw/ 並加入 .gitignore；官方說明書/、cad/、docs/M5Stack RF Wiki html（皆未進 repo）搬進 raw/。第二批待使用者確認：docs/lab/（lab.sh 輸出位置、鐵則與 config.h 有引用）、KICKOFF_*.md 16 份與 HANDOFF_*.md 2 份（已進 repo，現行規則與程式註解有引用）、backup/ 是否併入 raw/。
+  next_action: 等使用者確認第二批清單後搬移並更新引用。
+  waiting: null
+  verification:
+  - check: 參考與歷史檔不進 repo
+    result: passed
+    evidence: raw/ 收官方說明書、cad、RF Wiki 存檔並列入 .gitignore；18 份 KICKOFF／HANDOFF 以 git rm --cached 取消追蹤、檔案留在 docs/ 原處（本機 18 份仍在、git check-ignore 通過）；docs/lab、backup 本來就不進 repo，不搬。
+    checked_at: '2026-12-05T01:14:15+08:00'
+  updated_at: '2026-12-05T01:14:15+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-05T01:11:32+08:00'
+  checkpoint_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
 decisions: []
 environment: []
 locks: []

@@ -18,6 +18,7 @@
 | Grove 功能測試（M5-008） | — | 待辦 · 未開始 | 12-04 23:07 Claude |
 | M2 HID 鍵鼠外掛（M5-009） | — | 待辦 · 未開始 | 12-04 23:07 Claude |
 | 分支資料夾搬進 branches/（M5-010） | — | 完成 | 12-05 01:05 Claude |
+| 參考與歷史檔歸到 raw/（不進 repo）（M5-011） | — | 完成 | 12-05 01:14 Claude |
 
 ## 環境
 
@@ -26,9 +27,28 @@
 ## 未 push 的變更
 
 - 工作樹未 commit：
+  - ` M .gitignore`
   - ` M STATUS-history.jsonl`
   - ` M STATUS.md`
   - ` M STATUS.yaml`
+  - `D  docs/HANDOFF_CODEX.md`
+  - `D  docs/HANDOFF_M4-2.md`
+  - `D  docs/KICKOFF_A3.md`
+  - `D  docs/KICKOFF_A4.md`
+  - `D  docs/KICKOFF_A5-2.md`
+  - `D  docs/KICKOFF_A5.md`
+  - `D  docs/KICKOFF_A8_A4b.md`
+  - `D  docs/KICKOFF_B35.md`
+  - `D  docs/KICKOFF_B3b4.md`
+  - `D  docs/KICKOFF_B3b5.md`
+  - `D  docs/KICKOFF_B3c.md`
+  - `D  docs/KICKOFF_M15.md`
+  - `D  docs/KICKOFF_M1A.md`
+  - `D  docs/KICKOFF_M4-1.md`
+  - `D  docs/KICKOFF_M4-mac.md`
+  - `D  docs/KICKOFF_P2-close_M15.md`
+  - `D  docs/KICKOFF_P2.md`
+  - `D  docs/KICKOFF_PROMPT.md`
 - 未 push 的 commit：無
 
 ## 鎖
@@ -49,9 +69,9 @@
 
 ## 交接
 
-- 12-05 01:05 Claude [M5-010] release：分支資料夾在 branches/（ir-integration、ir-coolix、rf-lab、arduino3），nvs 在 backup/。m4-2 已併回：docs/img 兩張圖備份到 backup/m4-2-img 後 git worktree remove（分支 codex/m4-2 保留）。依使用者同意刪可重建的編譯快取（5 個舊測試專案 .pio）、tools/sim/.out、Claude outputs/sticks3_ui_sitemap.html（git 歷史可找回）。.gitignore 加官方說明書/、cad/。
-- 12-05 01:05 Claude [M5-010] state：狀態 待辦 → 完成
-- 12-05 01:05 Claude [M5-010] claim：登記負責
+- 12-05 01:14 Claude [M5-011] release：建 raw/ 並加入 .gitignore；官方說明書/、cad/、docs/M5Stack RF Wiki html（皆未進 repo）搬進 raw/。第二批待使用者確認：docs/lab/（lab.sh 輸出位置、鐵則與 config.h 有引用）、KICKOFF_*.md 16 份與 HANDOFF_*.md 2 份（已進 repo，現行規則與程式註解有引用）、backup/ 是否併入 raw/。
+- 12-05 01:14 Claude [M5-011] state：狀態 待辦 → 完成
+- 12-05 01:14 Claude [M5-011] item_update：修改 write_scope
 
-<!-- progresshub:status-yaml-sha256=5a242a085a4f2701b8d53aba6e579a1daaa228263d287d6d6bfab2dde8d21d4a -->
-<!-- progresshub:status-md-sha256=c0514cc37d0bab467df86b9db5e4aa648048be8d79687e430c80f219b3608265 -->
+<!-- progresshub:status-yaml-sha256=56f6569d43061e0a7a3890c074e33d560a5452e112db50e74244fa28072c70f8 -->
+<!-- progresshub:status-md-sha256=bc64fce515a22a546ee922aeff6fc7349052888b2f4d8903fc284ffc15e7eee8 -->

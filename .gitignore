@@ -33,6 +33,9 @@ tools/sim/.out/
 branches/
 backup/
 
-# 原廠手冊、datasheet、第三方韌體與外殼 CAD 參考：著作權屬原作者，只留本機不進公開 repo
-官方說明書/
-cad/
+# 只供參考的資料與歷史檔（原廠手冊、datasheet、第三方韌體、外殼 CAD、網站離線存檔等）：著作權多屬原作者，只留本機不進公開 repo
+raw/
+
+# 已完成里程碑的開工／交接說明：還有規則與程式註解引用，檔案留在原處，但不進公開 repo（2026-12-05 起）
+docs/KICKOFF_*.md
+docs/HANDOFF_*.md
