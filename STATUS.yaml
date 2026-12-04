@@ -118,22 +118,22 @@ work_items:
   owner: null
   goal: 釐清 RF Pack 的 CC1101 SPI 約 0.5% 讀取錯誤與 2 秒鎖死是本片瑕疵還是通病，決定是否換貨。
   write_scope:
-  - rssi-test/
+  - test_env/rssi-test/
   - docs/cc1101-spi-reliability.md
   checkpoint: 轉換自 docs/PROGRESS.md〈目前狀態〉（Codex 2026-12-04 22:14 交接，commit 4daa46c）。2026-11-17 rssi-test v6.4 六輪實測定案：接收正常，但單筆 SPI 讀取約 0.5% 錯、成叢出現，高強度存取後卡 2 秒。已請 PINGEQUA 用樣品對照。rssi-test 另有三項待查（SCAN ALL 底噪、FREQ2 讀回不穩、PKTCTRL0 讀回 3F）。
-  next_action: 寄信前 commit＋push rssi-test/ 與 docs/；依分離測試結果回信 PINGEQUA。
+  next_action: 寄信前 commit＋push test_env/rssi-test/ 與 docs/；依分離測試結果回信 PINGEQUA。
   waiting:
     'on': PINGEQUA
     reason: 已請廠商用樣品對照並保留換貨期限
   refs:
   - docs/cc1101-spi-reliability.md
-  - rssi-test/README.md
+  - test_env/rssi-test/README.md
   verification: []
-  updated_at: '2026-12-04T23:07:01+08:00'
+  updated_at: '2026-12-05T01:32:34+08:00'
   updated_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
-  checkpoint_at: '2026-12-04T23:07:01+08:00'
+  checkpoint_at: '2026-12-05T01:32:34+08:00'
   checkpoint_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
@@ -184,14 +184,18 @@ work_items:
   goal: grove-test/：CardKB 按鍵碼表、Scroll 每圈格數／方向／按鍵／LED。
   write_scope:
   - grove-test/
-  checkpoint: null
-  next_action: null
+  checkpoint: 尚未開工。Claude 只為 test_env/ 搬移更新路徑，內容未動。
+  next_action: 無
   waiting: null
   refs:
-  - docs/hardware-acceptance-test.md 階段 5
+  - test_env/hardware-acceptance-test.md 階段 5
   verification: []
-  updated_at: '2026-12-04T23:07:01+08:00'
+  updated_at: '2026-12-05T01:32:35+08:00'
   updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-05T01:32:35+08:00'
+  checkpoint_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
 - id: M5-009
@@ -309,6 +313,47 @@ work_items:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
   checkpoint_at: '2026-12-05T01:25:14+08:00'
+  checkpoint_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-013
+  title: 測試集中到 test_env/
+  kind: item
+  state: done
+  stage: 完成
+  owner: null
+  goal: 5 個硬體測試專案與驗收說明 git mv 到 test_env/，測試產出 docs/lab 搬到 test_env/_results/lab（不進 repo），操作性引用與 lab.sh、platformio 路徑同步；各分支合併不衝突。
+  write_scope:
+  - test_env/
+  - acceptance-test/
+  - selftest/
+  - rssi-test/
+  - ir-test/
+  - ble-mouse-ref/
+  - docs/hardware-acceptance-test.md
+  - docs/lab/
+  - cloud/lab.sh
+  - cloud/README.md
+  - AGENTS.md
+  - README.md
+  - docs/rules/
+  - docs/M1B-架構.md
+  - firmware/platformio.ini
+  - firmware/src/config.h（註解）
+  - .gitignore
+  checkpoint: 5 個硬體測試專案與驗收說明 git mv 進 test_env/；docs/lab 移到 test_env/_results/lab（不進 repo），lab.sh 改寫新位置；ir-test include 改 ../../firmware/src；操作性引用與 STATUS M5-005／008 同步，歷史敘述不改。避衝突：merge.directoryRenames=true、PROGRESS.md 用 union；四分支模擬合併皆無衝突。
+  next_action: push 等 Miles 決定。
+  waiting: null
+  verification:
+  - check: test_env 搬移與合併模擬
+    result: passed
+    evidence: git mv 37 檔為 rename；lab.sh bash -n 通過且 cd 到根目錄；test_env/_results 被 .gitignore；git merge-tree main 對 codex/ir2、claude/ir-integration、codex/rf-lab、codex/arduino3-validation 皆無衝突。未實際編譯 ir-test（include 路徑只改字串）。
+    checked_at: '2026-12-05T01:32:36+08:00'
+  updated_at: '2026-12-05T01:32:45+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-05T01:32:45+08:00'
   checkpoint_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
