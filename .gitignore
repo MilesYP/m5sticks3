@@ -28,3 +28,7 @@ firmware/persona_local/
 firmware/src/persona_assets.h
 tools/sim/.out/
 .progresshub/
+
+# 平行開發的 git worktree（各自是其他分支）與本機備份（nvs 可能含 Wi-Fi 設定），都不進 repo
+.worktrees/
+backup/

@@ -34,7 +34,9 @@
 ## 2. 分工與 worktree
 - 誰負責哪個工作項目、在哪個資料夾與分支，**以 STATUS 為準**；一個項目同時只有一位 AI 負責，改檔前先 `claim`，範圍外的檔先問 Miles。
 - Claude 與 Codex 都可以改正式韌體 `firmware/`（2026-11-23 起共同維護，2026-12-04 Miles 決定保留）；一次只做一件事、commit 小一點、開工前 `git pull`。
-- **平行開發一律用 git worktree（與主資料夾同層的 `~/Developer/m5sticks3-<名稱>`），不要在主資料夾切分支**：主資料夾是 `main`，在那裡 `git checkout` 會換掉別人的工作檔（11-22 發生過）。在 worktree 工作時，進度一樣寫到主資料夾的 STATUS（`--project /Users/miles/Developer/m5sticks3`）。
+- **平行開發一律用 git worktree（放在主資料夾底下的 `~/Developer/m5sticks3/.worktrees/<名稱>`，例：`git worktree add .worktrees/rf codex/rf-lab`），不要在主資料夾切分支**：主資料夾是 `main`，在那裡 `git checkout` 會換掉別人的工作檔（11-22 發生過）。在 worktree 工作時，進度一樣寫到主資料夾的 STATUS（`--project /Users/miles/Developer/m5sticks3`）。
+- **`.worktrees/` 底下是其他分支的工作資料夾**（已在 .gitignore）：在主資料夾工作時不在那裡搜尋或修改；`backup/` 是本機備份（可能含 Wi-Fi 設定），不讀不改。
+- **不准執行 `git worktree prune`，也不要刪除或清理任何 worktree 資料夾**：權限受限的工具可能看不到 worktree 而誤判失效，prune 會讓未 commit 的修改接不回分支。要搬移用 `git worktree move`，要收掉由 Miles 決定。
 - 併回 `main` 由 Miles 決定時機；併回前照 `docs/rules/Codex協作.md` 第 6 節交件。
 - **絕不提交或讀取**：`firmware/src/secrets.h`、`firmware/persona_local/`、`cloud/persona/miles.local.md`、任何密碼／token／Wi-Fi 帳密。
 
