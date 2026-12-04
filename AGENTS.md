@@ -1,131 +1,89 @@
-# AGENTS.md — 給 Codex（及其他非 Claude Code 代理）的專案規則
+# AGENTS.md — M5StickS3 專案規則（Claude、Codex、AGY 共用）
 
-> 本 repo 的完整工程約定在 `CLAUDE.md`（Claude Code 讀那份）。這份是 Codex 的入口：**先讀本檔，再讀下面「必讀」**。
-> 兩份衝突時以 `CLAUDE.md` 的鐵則為準；本檔只多規定「Codex 的工作範圍、Bruce 程式碼複製規則、併回正式韌體的介面」。
-> 本檔由 Miles 與 Claude Code 維護；Codex 要改本檔先問 Miles。
+> 唯一規則來源（`CLAUDE.md` 只是指回本檔的入口）。上限 12 KB；細節放 `docs/rules/`，**改到相關功能前先讀對應全文**。
+> 完整產品規格見 `docs/M5StickS3+RF Pack S3.md`（PRD）。本檔是「怎麼做」的工程約定，PRD 是「做什麼」。硬體驗收紀錄見 `docs/hardware-acceptance-test.md`。
+> 程式碼版本控管：GitHub `MilesYP/m5sticks3`（公開），本機位置 `~/Developer/m5sticks3/`。
+> 本檔由 Miles 決定；任何 AI 要改本檔或 `docs/rules/` 先問 Miles。
 
-## 0. 分工（2026-11-22 Miles 定案）
+## 0. 這個專案是什麼
 
-- **Claude Code**：正式韌體 `firmware/`、中控 `cloud/`，目前做 M4 空中滑鼠 → M1.5 紅外線 → M2 HID。
-- **Codex**：**M3 無線電工具箱（RF 軌）**，在獨立子專案 `rf-lab/` 開發與實機驗證；完成的模組照第 5 節介面交件，由 Claude Code 併進 `firmware/`。
-- **Miles**：PM，不親手寫 code；判斷「為什麼這樣設計」、實機操作、燒錄、貼序列埠 log、決定取捨。
+把一支 **M5StickS3（ESP32-S3）** 做成一台可切換四種角色的口袋終端：桌面 AI 語音伴侶、跨裝置 USB 鍵鼠 AI 外掛、掌上 433MHz 射頻工具、空中體感滑鼠。硬體只有 StickS3 本體 ＋ RF Pack S3 ＋ Scroll Unit ＋ CardKB。
 
-## 0.1 暫時共同維護正式韌體（2026-11-23 Miles 決定，到 Claude 的 token 恢復為止）
+**命名（2026-11-20 Miles 定案）**：機器叫 **M5S3Pack**（M5StickS3＋RF Pack 等配件），語音助理叫 **Friday**。不要再用「小S」——Friday 的人設、字幕、文件、程式註解都一樣。
 
-- 這段期間 **Codex 也可以改 `firmware/`、`docs/PROGRESS.md`、`docs/StickS3 執行計劃.*`、`docs/KICKOFF_*.md`**，接手正式韌體的進行中工作（11-23 起：M4 已完成，接下來狀態列字型決定 → M1.5 紅外線，交接見 `docs/HANDOFF_CODEX.md`）。`CLAUDE.md` 仍以 Claude 維護為主；Codex 得出的新工程規則先寫在 PROGRESS 該筆紀錄的「新規則」，Claude 回來後搬進 `CLAUDE.md`（Miles 明確要求時 Codex 也可直接改）。
-- 改正式韌體在主資料夾 `~/Developer/m5sticks3`（`main`）；**開工前 `git pull`、收工前 commit＋請 Miles `git push`**，一次只做一件事、commit 小一點，避免和 Claude 同時改同一檔。RF 軌照舊在 `codex/rf-lab` worktree。
-- 正式韌體一律遵守 `CLAUDE.md` 全部鐵則（急停最高優先、主迴圈不阻塞、網路只在網路 task、藍牙開著不可設 Wi-Fi `PS_NONE`、不碰語音流程與 P2 電源鍵規則除非 Miles 要求）；版本號改 `firmware/src/audio_io.cpp` 的 `AUDIO_BUILD_TAG`；每片結束在 `docs/PROGRESS.md` 最上方新增一筆（Session 類型寫「Codex」）。
-- 原本第 2 節「不可以改」對上述檔案暫停適用；`cloud/`、`selftest/`、`acceptance-test/`、`rssi-test/`、`LICENSE` 仍不改（Miles 要求除外）。**11-23 起 `tools/sim/`、`tools/gen_kanji.py`、`tools/gen_air_labels.py`、`docs/design/` 也可以改**（畫面工作需要）；`cloud/persona/friday.md` 可依 CLAUDE.md 第 9 節更新功能說明。
-- **畫面一律照 `docs/design/README.md`（介面設計總則）與 `docs/design/COMPONENTS.md`**：共用元件用 `firmware/src/ui_kit.*`，不要自創風格；先用 `tools/sim/` 出所有狀態的模擬圖給 Miles 看，他同意才改 `firmware/`；改到 `ui_kit` 或共用畫圖時先跑 `bash tools/sim/regress.sh` 前後比對。
+**開發者背景**：Miles，PM／前 CAE 工程師，懂架構與系統設計，但不親手寫 production code。AI（Claude Code、Codex）是他的結對工程師：**他負責判斷「為什麼這樣設計」，你負責產出可編譯的程式、查證腳位、解釋術語、逐步帶他驗證。** 回覆用繁體中文，術語要解釋。
 
-## 1. 和 Miles 協作
+### 專案目錄
+| 路徑 | 內容 | 狀態 |
+| :-- | :-- | :-- |
+| `docs/` | PRD、執行計劃、**介面規格**、啟動 prompt、硬體驗收紀錄 | — |
+| `docs/design/` | **介面設計總則**（README）、共用元件目錄（COMPONENTS）、各頁定案截圖（img/）——所有新畫面先讀 | 11-23 定稿 |
+| `selftest/` | StickS3 本體硬體自檢（PlatformIO 專案） | ✅ 已通過 |
+| `acceptance-test/` | RF Pack CC1101/nRF24 SPI 驗收 v5（PlatformIO 專案） | ✅ 已通過 |
+| `tools/sim/` | 畫面模擬器：真 M5GFX 核心在電腦上畫表情頁／資訊頁、輸出圖檔（`bash tools/sim/build.sh face|info|anim|lowbat|bench`，見該資料夾 README） | 11-21 |
+| `firmware/` | **正式韌體**（PlatformIO 專案，第 4 節模組放在 `firmware/src/`） | M0 驗收通過；M1-A 切片 1–5（A4 直橫雙版面＋合成波表情、**A5-1 資訊頁** 11-20、A5-2 雲端資料實作完待驗收）、**M1-B 全部完成**（11-20，助理 Friday；進度見 `docs/PROGRESS.md`） |
 
-- 回覆用**繁體中文**；技術名詞第一次出現時用一句白話解釋。
-- **先討論再實作**：新功能先釐清需求、查證可行性、給計畫與要改的檔案；Miles 說「開始實作」才寫程式。Miles 說「先討論」＝停在需求與計畫。技術選擇請直接定，真的無法判斷才問。
-- 外觀（畫面）先描述或出模擬圖給 Miles 看再動程式（可參考 `tools/sim/`）。
-- 給 Miles 的指令要能直接複製執行（含 `cd`），並說明看序列埠哪一行判斷成功。
-- **不要臆測腳位、暫存器、函式庫行為**：查規格書、原始碼或實測；不確定就停下來問。
+每個子資料夾是獨立的 PlatformIO 專案：VS Code「Open Folder」要開到子資料夾那一層。
 
-## 2. 工作範圍（避免和 Claude Code 撞檔）
 
-| 可以改 | 不可以改 |
-| :-- | :-- |
-| `rf-lab/`（全部）、`docs/rf/`（全部） | `firmware/`、`cloud/`、`selftest/`、`acceptance-test/`、`rssi-test/`、`tools/` |
-| `THIRD_PARTY.md` 第四節表格（只新增列） | `CLAUDE.md`、`docs/PROGRESS.md`、`docs/StickS3 執行計劃.*`、其他 `docs/` 檔、`AGENTS.md`、`LICENSE` |
+## 1. 接手先讀
+1. **現況**：根目錄 `STATUS.md`（由 `STATUS.yaml` 產生）——各工作項目的負責 AI、階段、下一步、待決。寫入一律走進度 MCP（`progresshub`）或其命令列，不手改 STATUS 三檔。
+2. **歷史**：`docs/PROGRESS.md` 最上面幾筆（只追加紀錄，不再維護〈目前狀態〉段）。RF 軌另看 `codex/rf-lab` 的 `rf-lab/PROGRESS.md`。
+3. **要改哪一塊就讀哪份全文**：硬體、驅動、音訊、連網、IMU、畫圖、省電、電源鍵、空中滑鼠 → `docs/rules/鐵則.md`；模式、按鍵配置、技術棧、模組切分、建置順序 → `docs/rules/架構.md`；從 Bruce 複製程式、交件格式 → `docs/rules/Codex協作.md`；畫面 → `docs/design/README.md`、`docs/design/COMPONENTS.md`。
 
-- 進度寫在 **`rf-lab/PROGRESS.md`**（格式同 `docs/PROGRESS.md`，最新在最上面）；新的工程規則寫在 **`docs/rf/RULES.md`**，併回時由 Claude Code 搬進 `CLAUDE.md`。
-- Git：在分支 **`codex/rf-lab`** 上 commit（訊息用繁體中文、說清楚改了什麼）；併回 `main` 由 Miles／Claude Code 處理。
-- **一定要用獨立資料夾（git worktree），不要在主資料夾 `~/Developer/m5sticks3` 切分支**：主資料夾是 Claude Code 在用的 `main`，在那裡 `git checkout` 會把 Claude 的工作檔換掉、Claude 的 commit 也會落到你的分支（11-22 發生過一次）。做法：在主資料夾 `git worktree add ../m5sticks3-rf codex/rf-lab`，之後只在 `~/Developer/m5sticks3-rf` 工作；要拿 `main` 的新東西就在你的資料夾 `git merge main`。
+## 2. 分工與 worktree
+- 誰負責哪個工作項目、在哪個資料夾與分支，**以 STATUS 為準**；一個項目同時只有一位 AI 負責，改檔前先 `claim`，範圍外的檔先問 Miles。
+- Claude 與 Codex 都可以改正式韌體 `firmware/`（2026-11-23 起共同維護，2026-12-04 Miles 決定保留）；一次只做一件事、commit 小一點、開工前 `git pull`。
+- **平行開發一律用 git worktree（與主資料夾同層的 `~/Developer/m5sticks3-<名稱>`），不要在主資料夾切分支**：主資料夾是 `main`，在那裡 `git checkout` 會換掉別人的工作檔（11-22 發生過）。在 worktree 工作時，進度一樣寫到主資料夾的 STATUS（`--project /Users/miles/Developer/m5sticks3`）。
+- 併回 `main` 由 Miles 決定時機；併回前照 `docs/rules/Codex協作.md` 第 6 節交件。
 - **絕不提交或讀取**：`firmware/src/secrets.h`、`firmware/persona_local/`、`cloud/persona/miles.local.md`、任何密碼／token／Wi-Fi 帳密。
 
-## 3. 必讀（依序）
+## 3. 鐵則摘要（全文 `docs/rules/鐵則.md`，改到相關功能前必讀該條全文）
+- **一、單一 Grove 孔**：CardKB（`0x5F`）與 Scroll（`0x40`）永遠二選一，開機 I2C 掃描決定流程，不假設哪個一定在。
+- **二、互斥狀態機**：同一時間只有一個模式的重資源在運作；切模式先關前一個模式的資源再開新的。
+- **三、實體急停**：HID 模式拍 A 鍵立即停送並斷線（硬體中斷，不經主迴圈）；所有模式按住 B 滿 3 秒＝急停備援。急停永遠最高優先。
+- **四、腳位絕不臆測**：只用實機驗證過的腳位表，不確定就停下來問或查官方文件。
+- **五、RF Pack 驅動**：RF 走 SPI2（FSPI）；CC1101 一律用 SmartRC 函式庫、`Init()` 只呼叫一次；讀取用多數決＋語意檢查、寫入一律驗證重寫（SPI 約 0.5% 錯誤）。
+- **六、音訊 ES8311**：麥克風與喇叭不能同時開（對講機式）；每次 `Mic.begin()` 後覆寫增益暫存器；喇叭取樣率設 16000。
+- **七、連網**：網路在獨立 task、`sendBIN` 會阻塞；Wi-Fi 沒連上不跑 WebSocket loop；錄放音中 Wi-Fi 省電關閉；藍牙開著不可設 `PS_NONE`。
+- **八、IMU 與電量**：門檻先量測再定（序列埠 `j`、`v`），依據寫在 `config.h` 註解；IMU 在主迴圈讀。
+- **九、資訊頁與畫圖**：換整頁一律走 `ui_fx` 交叉淡化，不直接 `pushSprite`；短按 A 切頁接在語音誤觸路徑上。
+- **十、省電 P1**：只在 Desktop 降級（背光、CPU、Wi-Fi 三段由 `net_hub` 統一管）。
+- **十一、電源鍵 P2**：電源鍵由韌體判斷、M5PM1 看門狗 60 秒；**燒其他韌體（如 Bruce）前一定先進 root**，否則每 60 秒被重置。
+- **十二、空中滑鼠 M4**：游標跟陀螺儀轉速走（不跟角度）；NimBLE＋自寫 HID 描述；流程見 `docs/HANDOFF_M4-2.md`。
 
-1. `CLAUDE.md`：第 0、1 節（**鐵則一～五、鐵則十一第 3 點**）、第 2 節按鍵配置、第 3 節技術棧、第 7、8 節。
-2. `docs/cc1101-spi-reliability.md`、`docs/bruce-1.17-rf-findings.md`、`docs/hardware-acceptance-test.md`。
-3. `rssi-test/`（目前唯一實機驗證過、照鐵則五寫的 CC1101 程式；`rf-lab/` 的建置設定照抄它的 `platformio.ini`）。
-4. `docs/M5StickS3+RF Pack S3.md`（PRD）第 2 節模式 3。
+## 4. 程式規範與約束
+- **非阻塞**：主迴圈與各 task 不可用長 `delay()` 卡住；急停與輸入要隨時有反應。用 `millis()` 排程或 FreeRTOS task。
+- **PSRAM 預算**：大緩衝（影像、音訊）放 PSRAM，並在 `exit()` 時釋放；切模式前確認前一模式資源已回收。
+- **I2C 位址、腳位寫成具名常數**（CardKB `0x5F`、Scroll `0x40`、上表腳位），別散落魔術數字。
+- **先寫 2~3 個函式驗證再展開**：例如 RF 先確認能解出一組碼、顯示先確認能畫一張臉，再長成完整模組。
+- **每個模組都要能單獨編譯測試**，不要等全部寫完才第一次 build。
+- **序列埠**：原生 USB CDC 在電腦打開序列埠前印的訊息會遺失 → 測試／除錯畫面要能「按鍵重印報告」，或以螢幕顯示為主。
+- **燒錄**：連不上時「長按電源鍵約 2 秒至綠燈閃 → 放開 → Upload」，燒完短按電源鍵啟動。
 
-## 4. 硬性規則（摘要；細節以 CLAUDE.md 為準）
 
-### 4.1 硬體與驅動
-- 腳位（已實機驗證）：CC1101 SCK G5／MISO G4／MOSI G6／CS G2／GDO0 G3；nRF24 CS G8／CE G1（同一組 SPI）；SD CS G7（不用，初始化時拉高）。螢幕佔 **SPI3_HOST** → RF 一律用 **SPI2（Arduino `FSPI`）**；存取任一顆前其他 CS 必須是高電位。
-- 建置固定：`platform = espressif32@6.12.0`（Arduino 2.0.17／ESP-IDF 4.4）、`M5Unified`／`M5GFX` `#0.3.0`、SmartRC 鎖 `#7bba5217…`。**不要升級到 Arduino 3.x／IDF 5**（`checkMISO()` 會失效，正式韌體也不會升）。
-- **CC1101 SPI 防錯（鐵則五第 7 點，最重要）**：單筆交易約 0.5% 錯、會成叢。讀暫存器用多數決（至少 3 筆，無多數擴大到 9 筆）；切換狀態或改設定後先確認 `VERSION`＝`0x14` 才信任其他讀值；寫入一律讀回驗證、不符重寫；**禁用會先讀回再寫回的函式**（`setModulation`／`setPktFormat`／`setRxBW`／`setCCMode` 等，內部 `Split_*()`）→ 自己算完整位元組整顆寫入並驗證；不做 burst 連續讀，高強度存取之間留 2 秒。
-- `Init()`／SRES **整個程式只做一次**；切頻率或 RX／TX 只改暫存器與下 strobe，切頻率前先 SIDLE。不照抄 Bruce 的 `AGCCTRL2=0xC7`。
-- CC1101／nRF24 的電源不隨 ESP32 重開機斷電，暫存器會殘留上一支韌體的設定 → 初始化不可假設出廠值。晶片卡死：拔 USB → 快速按兩下電源鍵關機（root 狀態下）→ 等 10 秒。
-- Grove I2C（`M5.Ex_I2C`，G9／G10）一律**無條件 `begin()`**；CardKB `0x5F`／Scroll `0x40` 二選一，開機掃描判斷，**不可假設 Scroll 一定在**。
+## 5. 安全與法律
+- RF 與 HID 只用於**自己的設備**：複製自家鐵捲門/插座、控制自己的電腦手機。不對他人設備發射或注入。
+- 433MHz 被動接收合法；主動發射僅限自有、低功率。滾動碼（新式車庫/車鑰）不支援也不嘗試。不實作任何干擾（jamming）功能。
+- 模式 2 的急停是安全關鍵，任何改動都要保持它最高優先、可立即生效。
+- **授權（2026-11-22 Miles 定案）**：repo 以 **AGPL-3.0-or-later** 發布（`LICENSE`），第一版完全開源；之後的版本 Miles 可只自用不公開（**但凡交給別人的韌體版本只要含 Bruce 等 AGPL／GPL 程式碼，就必須一起提供原始碼**）。可從 Bruce 複製協定解碼／編碼、`.sub` 解析、頻譜資料處理；SPI 驅動層與初始化照鐵則五重寫。複製規則與登記見 `AGENTS.md` 第 5 節、`THIRD_PARTY.md`。新增函式庫先在 `THIRD_PARTY.md` 登記授權。
+- 本 repo 公開：不得提交密碼、API key、Wi-Fi 帳密；這類設定放 NVS 或未追蹤的本機檔（加入 `.gitignore`）。
+- **中控連線 token（B3.5）**：裝置連 `/ws?t=<HUB_TOKEN>`。token 只存在 `wrangler secret`（中控）與 `firmware/src/secrets.h`（裝置），**絕不印出、不進 repo、不叫 Miles 貼給你**；要確認 secrets.h 只做格式檢查（長度、字元種類），不讀值。產生／更換用 `cloud/README.md` 的一行指令（token 不經剪貼簿在步驟間傳遞——曾因 Miles 複製下一步指令而蓋掉剪貼簿裡的 token）。
+- **`wrangler tail` 的輸出含完整網址（含 token）**：Miles 貼 tail 輸出給你或別人前要遮掉 `?t=` 後面；你若看到未遮的 token，提醒他重跑指令換一組。
 
-### 4.2 燒錄（只有一台機器，Miles 會在 Claude 與 Codex 的韌體間輪流燒）
-- 正式韌體開了 M5PM1 看門狗（60 秒沒人餵就重置）。**燒 `rf-lab` 之前，Miles 必須先在正式韌體的序列埠打 `q0` 進 root**（或長按電源鍵 5 秒放開），否則 `rf-lab` 每 60 秒被重置。每次請 Miles 燒 `rf-lab` 都要提醒這一步。燒回正式韌體後會自動回新機制。
-- 燒錄：`cd ~/Developer/m5sticks3/rf-lab && pio run -t upload -t monitor`（port busy 時先 `kill $(lsof -t /dev/cu.usbmodem1101)`）。連不上：長按電源鍵約 2 秒至綠燈閃 → 放開 → Upload。
 
-### 4.3 程式規範
-- 非阻塞：主迴圈與 task 不可長 `delay()`；用 `millis()` 排程。急停相關 ISR／高優先權 task 內不可 `Serial` 或任何可能阻塞的呼叫。
-- 大緩衝放 PSRAM（`ps_malloc`，記得 `memset`），在模組 `exit()` 時釋放。
-- 中文字型只能用 `efontTW_10`、`efontTW_10_b`、`efontTW_12`（大字型會把整套中文字庫編進韌體，超過 app 分割區）；英文小字 `Font0`。大字用 `tools/gen_kanji.py` 產點陣圖（請 Miles 或 Claude 產）。
-- Flash 預算：正式韌體目前約 2.23MB／3.34MB；RF 模組（含協定表）目標 **≤ 500KB**。不改分割表 `default_8MB.csv`。
-- 腳位、位址、門檻寫成具名常數。每個功能先寫 2～3 個函式實機驗證再展開；每複製或新增一個檔案就先編譯一次。
+## 6. 和 Miles 協作的方式
+- 回覆用繁體中文；術語第一次出現用一句白話解釋。**先討論再實作**：動工前給簡短計畫與要改的檔案，Miles 說「開始實作」才動手；說「先討論」就停在需求與計畫。
+- **畫面設計一律照 `docs/design/README.md` 與 `docs/design/COMPONENTS.md`**：先用現成元件（`firmware/src/ui_kit.*`）、先在 `tools/sim/` 出所有狀態的模擬圖給 Miles 看、他同意才改 `firmware/`；改到共用畫圖先跑 `bash tools/sim/regress.sh` 前後比對。不要自創新風格。
+- 不確定的腳位、板子設定、函式庫版本，**先問或先查，不要臆測**。提供可直接編譯／燒錄的完整片段與步驟（含 `cd`），說明看序列埠哪一行判斷成功；每個里程碑結束給一句「怎麼驗收」。
+- 燒錄只有一台機器：燒錄前取得 Miles 同意；版本號改 `firmware/src/audio_io.cpp` 的 `AUDIO_BUILD_TAG`。
+- **進度以 repo 為唯一真相來源**：
+  1. 現況（負責人、階段、下一步、待決）用進度 MCP 寫進 STATUS：開工 `claim`、重要結論與收尾 `checkpoint`、驗收 `verify_add`；觸發詞：更新進度／交接・收工／接手 X／回想／強制解鎖 X。
+  2. 每個里程碑或工作階段結束，在 `docs/PROGRESS.md` 最上方追加一筆紀錄（日期、Session 類型、做了什麼、驗收結果、遇到的坑、下一步）。
+  3. 新的設計決議或工程規則寫回 `docs/rules/` 對應檔（改前先問 Miles）。
+  4. `git commit`（訊息帶 [Claude]／[Codex]／[AGY]，只 add 自己改的路徑）；push 由 Miles 決定或照他當次指示。
+- **Friday 的記憶要跟著功能更新**：每完成一個使用者看得到的功能，更新 `cloud/persona/friday.md` 的「現在會做的事／規劃中」，並提醒 Miles 跑 `cloud/persona.sh` 上傳。使用者個人資料只放 `cloud/persona/miles.local.md`（git 忽略，repo 是公開的）。
+- 若在雲端環境作業：PlatformIO 套件伺服器可能連不上，編譯以 Miles 的 Mac 為準；寫入 Mac 的檔案後用 checksum（如 `md5`）確認內容正確。
 
-### 4.4 安全與法律（CLAUDE.md 第 8 節，不可妥協）
-- RF 只用於 **Miles 自己的設備**；433／315MHz 被動接收合法，主動發射僅限自有、低功率、短時間。
-- **不做**：干擾（jamming，含連續載波當干擾用）、滾動碼／KeeLoq（含 Bruce 的金鑰庫）、暴力破解（含 de Bruijn）、對他人設備的 2.4GHz 鍵鼠注入（mousejack）、Wi-Fi 斷線攻擊、釣魚頁。就算 Bruce 有也不搬。
-- 每次發射前都要查急停閘門（第 5 節 `rfOutputAllowed()`），連續重送的每一輪之間也要查。
-
-## 5. 從 Bruce 複製程式碼的規則（2026-11-22 Miles 決定 repo 改 AGPL-3.0-or-later）
-
-- 來源：`BruceDevices/firmware`。開工時固定一個 commit（用最新 release tag），寫進 `THIRD_PARTY.md` 與 `rf-lab/PROGRESS.md`，之後要跟進新版另開一筆。
-- **只讀需要的檔案**（省 token）：從 `src/modules/rf/` 找協定、`.sub`、頻譜相關檔案，不要瀏覽整個 repo。
-- **可以複製**：協定解碼／編碼與時序表（固定碼）、`.sub`（Flipper 格式）讀寫解析、頻譜／瀑布圖的資料處理、頻率清單與預設參數表。
-- **只能參考、必須照第 4.1 節重寫**：CC1101 初始化與 SPI 存取（`rf_utils` 一類）、AGC 設定、選單、顯示 HAL、設定存檔、輸入流程。
-- **不可複製**：第 4.4 節排除的功能相關檔案。
-- 複製的檔案放 `rf-lab/src/third_party/bruce/`，保留原檔頭；檔頭加 `// Copied from BruceDevices/firmware@<commit> <原路徑>; modified by m5sticks3: <改了什麼>`；在 `THIRD_PARTY.md` 第四節加一列。
-- Bruce 用 Arduino 3.x／IDF 5；複製後若用到新版才有的 API（新版 RMT／SPI 寫法等），改寫成 Arduino 2.0.17 可用的版本，或換做法。
-
-## 6. 併回正式韌體的介面（交件格式）
-
-正式韌體是互斥狀態機（鐵則二）：B 短按在 Desktop → HidAgent → RfTool → AirMouse 間循環，切換時舊模式 `exit()`、新模式 `enter()`。RfTool 模式下 Wi-Fi、BLE、ES8311、USB HID 都關著。
-
-把 RF 功能做成一個獨立模組 `rf-lab/src/rf_tool/`（`rf_tool.h/.cpp` 加子檔），**不依賴 `rf-lab` 的 `main.cpp`**，介面如下（可以加函式，但這幾個名稱與語意要保留）：
-
-```cpp
-// rf_tool.h
-#pragma once
-#include <stdint.h>
-namespace m5gfx { class M5Canvas; }   // 只能這樣前置宣告（M5Canvas 是 using 別名）
-
-enum class RfInput : uint8_t {
-  ScrollUp, ScrollDown, ScrollPress,   // Scroll Unit（可能不存在）
-  APress, ARelease,                    // 正面 A 鍵：模式內主動作
-  ALong,                               // A 按住 ≥ 0.8 秒（沒有 Scroll 時當「確定」用）
-};
-
-namespace rf_tool {
-bool enter(bool hasScroll);            // 進入模式：開 SPI、初始化晶片（Init 全程只做一次，第二次進入只喚醒＋驗證暫存器）、配緩衝。失敗回 false 並顯示原因
-void exit();                           // 離開模式：停止收發、晶片進省電（SIDLE→SPWD／nRF24 power down）、釋放所有緩衝與中斷。必須在 50ms 內完成
-void loop(uint32_t nowMs);             // 每圈主迴圈呼叫；非阻塞，單次 ≤ 5ms（接收解碼用中斷／佇列）
-void onInput(RfInput ev);
-void render(m5gfx::M5Canvas* cv);      // 畫到 135×240 直式畫布（呼叫端負責送上螢幕），每幀 ≤ 10ms
-bool wantsRedraw();                    // 有東西要更新才回 true（省電）
-}
-
-// 由呼叫端提供（正式韌體接 killswitch::outputAllowed()；rf-lab 自己實作：B 按住 3 秒＝關閉）
-bool rfOutputAllowed();
-```
-
-- **按鍵**：B 短按、B 長按（1～3 秒、3 秒急停）、電源鍵都是**系統鍵，模組收不到也不能用**。模組內只用 A 與 Scroll；沒有 Scroll 時要能只靠 A 操作（短按＝下一項、`ALong`＝確定）。
-- **急停**：閘門一關，正在發射的要在 1ms 級內停（下 SIDLE），之後任何 TX 都不准開始。
-- **畫面**：只畫到傳進來的畫布，不直接呼叫 `M5.Display`；字型限制見 4.3；配色可先用簡單的，A7 風格（琥珀橘 `#FF9B00`、黑底）由 Claude 併入時統一。
-- **聲音**：模式表規定 RfTool 關 ES8311。蓋革嗶聲需要喇叭 → **先做無聲版**，喇叭版等 Miles 決定（若要做：只開喇叭、不開麥克風，遵守鐵則六第 1、4 點）。
-- **儲存**：學到的碼存 NVS（`Preferences`，namespace `rf`）；`.sub` 匯入若要檔案系統用 LittleFS（不改分割表），先在 `docs/rf/` 寫清楚容量估算。
-- **`rf-lab/README.md`** 要有：每個功能的實機驗收步驟（看序列埠哪一行、畫面看到什麼）、已知問題、Flash／PSRAM 用量。
-
-## 7. 建議階段（每階段：計畫 → Miles 說「開始實作」→ 編譯 → Miles 實機 → commit）
-
-- **R0**：起草給 Bruce 的英文 issue（`docs/rf/bruce-issue-draft.md`）：用 `rssi-test/` 的重現步驟與 `docs/cc1101-spi-reliability.md` 的數據，說明 0.5% SPI 錯誤是用**自有程式＋同一份 SmartRC 驅動**量到的，附 repo 連結。Miles 看過後自己貼。
-- **R1**：`rf-lab/` 骨架＋照 4.1 寫的 CC1101 安全存取層（`cc1101_safe.*`：多數決讀、驗證寫、VERSION 檢查、存取節流）＋nRF24 初始化；序列埠自檢與錯誤統計。
-- **R2**：315／433.92MHz 固定碼接收解碼，畫面顯示協定、碼值、位元數、脈寬。
-- **R3**：學習 → 命名 → 存 NVS → 選單重放（過急停閘門）。
-- **R4**：RSSI 掃描（柱狀／瀑布圖），蓋革嗶聲先做無聲（畫面閃爍）版。
-- **R5**：`.sub` 匯入與重放（只限自有設備的碼）、頻率分析。
-- **R6**：nRF24 2.4GHz 被動頻譜掃描。
-- 每階段結束：更新 `rf-lab/PROGRESS.md`、`docs/rf/RULES.md`、`THIRD_PARTY.md`（如有複製），commit 到 `codex/rf-lab`。
+## 7. 舊引用對照
+舊文件寫「`CLAUDE.md` 第 N 節」時：第 0 節 → 本檔第 0 節；第 1 節（硬體、按鍵、鐵則一～十二）→ `docs/rules/鐵則.md`；第 2～6 節 → `docs/rules/架構.md`；第 7、8 節 → 本檔「程式規範」「安全與法律」；第 9 節 → 本檔第 6 節。舊 `AGENTS.md` → `docs/rules/Codex協作.md`。

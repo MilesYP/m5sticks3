@@ -27,3 +27,4 @@ docs/lab/
 firmware/persona_local/
 firmware/src/persona_assets.h
 tools/sim/.out/
+.progresshub/

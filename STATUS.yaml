@@ -1,0 +1,214 @@
+schema_version: 2
+project_id: m5sticks3
+kinds:
+- item
+kind_labels:
+  item: 工作
+work_items:
+- id: M5-001
+  title: M1.5 紅外線整合
+  kind: item
+  state: waiting
+  stage: 36-ir-voice-check 待實機驗收
+  owner: null
+  goal: 正式韌體加入紅外線學習與發射：語音共存驗收後接 Friday 語音控制、清單上傳與改名後台，最後併回 main。
+  write_scope:
+  - ~/Developer/m5sticks3-irint（claude/ir-integration）
+  checkpoint: 轉換自 docs/PROGRESS.md〈目前狀態〉（Codex 2026-12-04 22:14 交接，commit 4daa46c）。接手位置 m5sticks3-irint／claude/ir-integration。4721877 風扇專頁與體感 B 鍵修正已驗收；36-ir-voice-check 是 Codex 8 個本機未提交檔（含 PROGRESS），待驗收後由負責 AI commit。冷氣漏收、關機失敗與電視遙控器測試依彥邦指示延後。ir2 為 Claude Coolix 實機對照版，保留。
+  next_action: 彥邦實測 36-ir-voice-check：語音待機、錄音、播放時用 ir+／ir- 發射，核對風量逐檔變動與語音不中斷。
+  waiting:
+    'on': 使用者
+    reason: 36-ir-voice-check 已燒錄，等實機驗收語音與紅外線共存
+  refs:
+  - '4721877'
+  - ~/Developer/m5sticks3-irint
+  - ~/Developer/m5sticks3-ir2（codex/ir2 b7c06a0，Coolix 對照版）
+  verification: []
+  updated_at: '2026-12-04T23:06:59+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-04T23:06:59+08:00'
+  checkpoint_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-002
+  title: RF 工具箱 R2 被動接收解碼
+  kind: item
+  state: paused
+  stage: R1 已驗收，R2 待開始
+  owner: null
+  goal: M3 無線電工具箱：315／433.92 MHz 已知自有固定碼的被動接收與解碼，照 docs/rules/Codex協作.md 交件。
+  write_scope:
+  - ~/Developer/m5sticks3-rf（codex/rf-lab）
+  - rf-lab/
+  - docs/rf/
+  checkpoint: 轉換自 docs/PROGRESS.md〈目前狀態〉（Codex 2026-12-04 22:14 交接，commit 4daa46c）。R1 安全存取層在 codex/rf-lab（6a4af1b）通過實機自檢、退出重進與急停。R0 議題草稿待彥邦審閱並自行貼文；R1 功耗待量。詳細進度見 RF 工作樹 rf-lab/PROGRESS.md。2026-12-04 為接入 ProjectHub 暫停。
+  next_action: 在 m5sticks3-rf 做 R2：用自有固定碼遙控器驗證 315／433.92 MHz 被動接收與解碼。
+  waiting: null
+  refs:
+  - 6a4af1b
+  - ~/Developer/m5sticks3-rf
+  - rf-lab/PROGRESS.md（codex/rf-lab）
+  verification: []
+  updated_at: '2026-12-04T23:07:00+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-04T23:07:00+08:00'
+  checkpoint_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-003
+  title: Arduino 3 工具鏈併入正式版
+  kind: item
+  state: todo
+  stage: 已驗證，等整合分支併回
+  owner: null
+  goal: 正式韌體改用 Arduino 3.2.1／ESP-IDF 5.4.2 建置並設為預設；RF 的 CC1101 併入前另驗 IDF 5。
+  write_scope:
+  - ~/Developer/m5sticks3-arduino3（codex/arduino3-validation）
+  checkpoint: null
+  next_action: M5-001 併回 main 時一起把建置設定切到 Arduino 3，並用新版建置驗收。
+  waiting: null
+  refs:
+  - bf88f40
+  - ~/Developer/m5sticks3-arduino3
+  verification: []
+  updated_at: '2026-12-04T23:07:00+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-004
+  title: Friday 中控 GPT-Live 1.1 實機驗收
+  kind: item
+  state: waiting
+  stage: 已部署，實機語音與帳單待驗
+  owner: null
+  goal: 確認 GPT-Live 1.1 實際語音、搜尋事件與用量結算和 OpenAI 帳單一致。
+  write_scope:
+  - cloud/
+  checkpoint: 轉換自 docs/PROGRESS.md〈目前狀態〉（Codex 2026-12-04 22:14 交接，commit 4daa46c）。中控已改用 gpt-live-1.1 並重做用量結算，2026-12-03 00:40 部署 sticks3-hub（版本 c0713fb2）、正式 /health 200。OpenAI 真實連線、實機語音與帳單對照待驗。
+  next_action: 實際用 Friday 對話與搜尋數次，核對中控記帳與 OpenAI 帳單。
+  waiting:
+    'on': 使用者
+    reason: 需實際使用 Friday 並對照 OpenAI 帳單
+  refs:
+  - 0174a40
+  - 031d65c
+  - docs/PROGRESS.md 2026-12-03 00:36
+  verification: []
+  updated_at: '2026-12-04T23:07:00+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-04T23:07:00+08:00'
+  checkpoint_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-005
+  title: CC1101 SPI 異常與換貨交涉
+  kind: item
+  state: waiting
+  stage: 等 PINGEQUA 樣品對照
+  owner: null
+  goal: 釐清 RF Pack 的 CC1101 SPI 約 0.5% 讀取錯誤與 2 秒鎖死是本片瑕疵還是通病，決定是否換貨。
+  write_scope:
+  - rssi-test/
+  - docs/cc1101-spi-reliability.md
+  checkpoint: 轉換自 docs/PROGRESS.md〈目前狀態〉（Codex 2026-12-04 22:14 交接，commit 4daa46c）。2026-11-17 rssi-test v6.4 六輪實測定案：接收正常，但單筆 SPI 讀取約 0.5% 錯、成叢出現，高強度存取後卡 2 秒。已請 PINGEQUA 用樣品對照。rssi-test 另有三項待查（SCAN ALL 底噪、FREQ2 讀回不穩、PKTCTRL0 讀回 3F）。
+  next_action: 寄信前 commit＋push rssi-test/ 與 docs/；依分離測試結果回信 PINGEQUA。
+  waiting:
+    'on': PINGEQUA
+    reason: 已請廠商用樣品對照並保留換貨期限
+  refs:
+  - docs/cc1101-spi-reliability.md
+  - rssi-test/README.md
+  verification: []
+  updated_at: '2026-12-04T23:07:01+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-04T23:07:01+08:00'
+  checkpoint_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-006
+  title: 設定後台與 LINE 入口
+  kind: item
+  state: todo
+  stage: 未排期
+  owner: null
+  goal: 中控 Worker 網域下架網頁後台調裝置參數（先做 M4 的 @g/@n/@d/@x/@y），LINE 官方機器人當入口。
+  write_scope:
+  - cloud/
+  checkpoint: null
+  next_action: null
+  waiting: null
+  refs:
+  - docs/StickS3 執行計劃（設定後台與 LINE 入口待辦）
+  verification: []
+  updated_at: '2026-12-04T23:07:01+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-007
+  title: 體驗細調
+  kind: item
+  state: todo
+  stage: 整體完工後再做
+  owner: null
+  goal: 彈珠台／拍打／看方向等手感、表情動畫節奏、合成波配色實機微調。
+  write_scope:
+  - firmware/
+  checkpoint: null
+  next_action: null
+  waiting: null
+  refs:
+  - docs/StickS3 執行計劃（M1-A 之後的體驗細調待辦）
+  verification: []
+  updated_at: '2026-12-04T23:07:01+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-008
+  title: Grove 功能測試
+  kind: item
+  state: todo
+  stage: 未開始
+  owner: null
+  goal: grove-test/：CardKB 按鍵碼表、Scroll 每圈格數／方向／按鍵／LED。
+  write_scope:
+  - grove-test/
+  checkpoint: null
+  next_action: null
+  waiting: null
+  refs:
+  - docs/hardware-acceptance-test.md 階段 5
+  verification: []
+  updated_at: '2026-12-04T23:07:01+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-009
+  title: M2 HID 鍵鼠外掛
+  kind: item
+  state: todo
+  stage: 未開始
+  owner: null
+  goal: 模式 2：跨裝置 USB 鍵鼠 AI 外掛，急停最高優先（鐵則三）。
+  write_scope:
+  - firmware/
+  checkpoint: null
+  next_action: null
+  waiting: null
+  refs:
+  - docs/M5StickS3+RF Pack S3.md 第 2 節
+  verification: []
+  updated_at: '2026-12-04T23:07:02+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+decisions: []
+environment: []
+locks: []
