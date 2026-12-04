@@ -216,7 +216,7 @@ work_items:
 - id: M5-010
   title: 分支資料夾搬進 branches/
   kind: item
-  state: todo
+  state: done
   stage: 完成
   owner: null
   goal: 同層 5 個 git worktree 以 git worktree move 搬進 m5sticks3/branches/（改為看得懂的名稱），nvs-backup 移到 backup/，路徑與規則同步更新，未 commit 修改不遺失。
@@ -240,7 +240,11 @@ work_items:
     verifier:
       ai: Claude
       session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
-  updated_at: '2026-12-05T01:05:00+08:00'
+  - check: 搬移、清理與 push
+    result: passed
+    evidence: commit 40845f7、ad83913、cf2271f 已 push 到 origin/main；git worktree list 4 個分支在 branches/、無 prunable；未 commit 檔數不變；m4-2 圖已備份 backup/m4-2-img。
+    checked_at: '2026-12-05T01:05:13+08:00'
+  updated_at: '2026-12-05T01:05:14+08:00'
   updated_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
