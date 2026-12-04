@@ -19,6 +19,7 @@
 | M2 HID 鍵鼠外掛（M5-009） | — | 待辦 · 未開始 | 12-04 23:07 Claude |
 | 分支資料夾搬進 branches/（M5-010） | — | 完成 | 12-05 01:05 Claude |
 | 參考與歷史檔歸到 raw/（不進 repo）（M5-011） | — | 完成 | 12-05 01:14 Claude |
+| 資料夾慣例：raw／cowork／branches（比照 MulaAgent）（M5-012） | — | 完成 | 12-05 01:25 Claude |
 
 ## 環境
 
@@ -28,28 +29,14 @@
 
 - 工作樹未 commit：
   - ` M .gitignore`
+  - ` M AGENTS.md`
   - ` M STATUS-history.jsonl`
   - ` M STATUS.md`
   - ` M STATUS.yaml`
-  - `D  docs/HANDOFF_CODEX.md`
-  - `D  docs/HANDOFF_M4-2.md`
-  - `D  docs/KICKOFF_A3.md`
-  - `D  docs/KICKOFF_A4.md`
-  - `D  docs/KICKOFF_A5-2.md`
-  - `D  docs/KICKOFF_A5.md`
-  - `D  docs/KICKOFF_A8_A4b.md`
-  - `D  docs/KICKOFF_B35.md`
-  - `D  docs/KICKOFF_B3b4.md`
-  - `D  docs/KICKOFF_B3b5.md`
-  - `D  docs/KICKOFF_B3c.md`
-  - `D  docs/KICKOFF_M15.md`
-  - `D  docs/KICKOFF_M1A.md`
-  - `D  docs/KICKOFF_M4-1.md`
-  - `D  docs/KICKOFF_M4-mac.md`
-  - `D  docs/KICKOFF_P2-close_M15.md`
-  - `D  docs/KICKOFF_P2.md`
-  - `D  docs/KICKOFF_PROMPT.md`
-- 未 push 的 commit：無
+  - `?? docs/rules/資料夾.md`
+- 未 push 的 commit：
+  - `00c8d70 [Claude] AGENTS.md：raw/ 與 backup/ 除非 Miles 指定否則不讀不改`
+  - `cf853f3 [Claude] M5-011 參考資料集中 raw/（不進 repo）；KICKOFF／HANDOFF 歷史檔取消追蹤、留在 docs/ 原處`
 
 ## 鎖
 
@@ -69,9 +56,9 @@
 
 ## 交接
 
-- 12-05 01:14 Claude [M5-011] release：建 raw/ 並加入 .gitignore；官方說明書/、cad/、docs/M5Stack RF Wiki html（皆未進 repo）搬進 raw/。第二批待使用者確認：docs/lab/（lab.sh 輸出位置、鐵則與 config.h 有引用）、KICKOFF_*.md 16 份與 HANDOFF_*.md 2 份（已進 repo，現行規則與程式註解有引用）、backup/ 是否併入 raw/。
-- 12-05 01:14 Claude [M5-011] state：狀態 待辦 → 完成
-- 12-05 01:14 Claude [M5-011] item_update：修改 write_scope
+- 12-05 01:25 Claude [M5-012] release：backup/ 併入 raw/backup；raw/_inventory.md 建目錄；新增 cowork/（截圖、報告、筆記、_封存，不進 repo）；資料夾規則全文移到 docs/rules/資料夾.md，AGENTS.md §2 只留一行摘要（12,011 bytes）；.gitignore 以 cowork/ 取代 backup/。同一慣例已寫進 ProgressHub 進度 MCP（760a305）。
+- 12-05 01:25 Claude [M5-012] state：狀態 待辦 → 完成
+- 12-05 01:23 Claude [M5-012] claim：登記負責
 
-<!-- progresshub:status-yaml-sha256=56f6569d43061e0a7a3890c074e33d560a5452e112db50e74244fa28072c70f8 -->
-<!-- progresshub:status-md-sha256=bc64fce515a22a546ee922aeff6fc7349052888b2f4d8903fc284ffc15e7eee8 -->
+<!-- progresshub:status-yaml-sha256=8351087e0e403688b62b3983db8a7ccd91db84e73dca7e7e2b8df7ce7d00e4d5 -->
+<!-- progresshub:status-md-sha256=86604bd934ceb04fe9e70994f068b5892a64f3093c2a4f7efce015942269415d -->

@@ -29,11 +29,11 @@ firmware/src/persona_assets.h
 tools/sim/.out/
 .progresshub/
 
-# 平行開發的 git worktree（各自是其他分支）與本機備份（nvs 可能含 Wi-Fi 設定），都不進 repo
+# 資料夾慣例（docs/rules/資料夾.md）：平行開發的 git worktree、AI 產出的交付檔，都不進 repo
 branches/
-backup/
+cowork/
 
-# 只供參考的資料與歷史檔（原廠手冊、datasheet、第三方韌體、外殼 CAD、網站離線存檔等）：著作權多屬原作者，只留本機不進公開 repo
+# 只供參考的資料與歷史檔（原廠手冊、datasheet、第三方韌體、外殼 CAD、網站離線存檔、本機備份等）：著作權多屬原作者或含個人設定，只留本機不進公開 repo
 raw/
 
 # 已完成里程碑的開工／交接說明：還有規則與程式註解引用，檔案留在原處，但不進公開 repo（2026-12-05 起）

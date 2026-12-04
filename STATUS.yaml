@@ -282,6 +282,36 @@ work_items:
   checkpoint_by:
     ai: Claude
     session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+- id: M5-012
+  title: 資料夾慣例：raw／cowork／branches（比照 MulaAgent）
+  kind: item
+  state: done
+  stage: 完成
+  owner: null
+  goal: raw/ 加 _inventory.md、backup/ 併入 raw/backup、新增 cowork/（不進 repo），資料夾規則全文移到 docs/rules/資料夾.md，AGENTS.md 只留摘要。
+  write_scope:
+  - AGENTS.md
+  - docs/rules/資料夾.md
+  - .gitignore
+  - raw/
+  - cowork/
+  - backup/
+  checkpoint: backup/ 併入 raw/backup；raw/_inventory.md 建目錄；新增 cowork/（截圖、報告、筆記、_封存，不進 repo）；資料夾規則全文移到 docs/rules/資料夾.md，AGENTS.md §2 只留一行摘要（12,011 bytes）；.gitignore 以 cowork/ 取代 backup/。同一慣例已寫進 ProgressHub 進度 MCP（760a305）。
+  next_action: 無。
+  waiting: null
+  verification:
+  - check: 資料夾慣例套用
+    result: passed
+    evidence: raw/ 含 _inventory.md 與 backup/；cowork/ 四個子資料夾且 git check-ignore 通過；AGENTS.md 12,011 bytes；docs/rules/資料夾.md 進 repo；ProgressHub 測試 218 OK。
+    checked_at: '2026-12-05T01:25:14+08:00'
+  updated_at: '2026-12-05T01:25:14+08:00'
+  updated_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
+  checkpoint_at: '2026-12-05T01:25:14+08:00'
+  checkpoint_by:
+    ai: Claude
+    session_id: f9743ccc-7c69-4d39-b426-f6241cc8c477
 decisions: []
 environment: []
 locks: []
